@@ -4,7 +4,7 @@ import { auth } from "@/server/auth";
 const protectedPrefixes = ["/app", "/onboarding"];
 const guestOnlyPaths = ["/login", "/register", "/forgot-password"];
 
-export const proxy = auth((request) => {
+const authProxy = auth((request) => {
   const { pathname, search } = request.nextUrl;
   const signedIn = Boolean(request.auth?.user?.id);
 
@@ -23,6 +23,12 @@ export const proxy = auth((request) => {
 
   return NextResponse.next();
 });
+
+// With lazy NextAuth config, auth(handler) resolves to the handler asynchronously despite its type.
+export async function proxy(...args: Parameters<typeof authProxy>) {
+  const handler: typeof authProxy = await authProxy;
+  return handler(...args);
+}
 
 export const config = {
   matcher: [

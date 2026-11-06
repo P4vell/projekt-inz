@@ -25,7 +25,7 @@ export function createDatabase(url: string, max = 10): { db: Database; pool: Poo
   return { db: drizzle({ client: pool, schema }), pool };
 }
 
-function initialize(): Database {
+export function getDatabase(): Database {
   if (globalForDb.slotlyDb) return globalForDb.slotlyDb;
   const { DATABASE_URL, NODE_ENV } = env();
   const { db, pool } = createDatabase(DATABASE_URL, NODE_ENV === "production" ? 5 : 10);
@@ -37,7 +37,7 @@ function initialize(): Database {
 
 export const db: Database = new Proxy({} as Database, {
   get(_target, property) {
-    const instance = initialize();
+    const instance = getDatabase();
     const value: unknown = Reflect.get(instance, property);
     return typeof value === "function" ? value.bind(instance) : value;
   },

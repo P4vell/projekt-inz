@@ -15,6 +15,7 @@ export default defineConfig({
     passWithNoTests: true,
     fileParallelism: false,
     testTimeout: 20000,
+    server: { deps: { inline: ["next-auth"] } },
     projects: [
       {
         extends: true,

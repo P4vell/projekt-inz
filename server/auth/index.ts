@@ -11,7 +11,7 @@ import Google from "next-auth/providers/google";
 import { env } from "@/lib/env";
 import { loginSchema } from "@/lib/validation/auth";
 import { generateToken } from "@/server/crypto";
-import { db } from "@/server/db/client";
+import { db, getDatabase } from "@/server/db/client";
 import {
   accounts,
   passwordCredentials,
@@ -34,7 +34,7 @@ export class RateLimitedSignin extends CredentialsSignin {
 }
 
 function buildAdapter(): Adapter {
-  const base = DrizzleAdapter(db, {
+  const base = DrizzleAdapter(getDatabase(), {
     usersTable: users,
     accountsTable: accounts,
     sessionsTable: sessions,
