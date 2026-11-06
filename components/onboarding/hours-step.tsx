@@ -7,8 +7,8 @@ import { Alert } from "@/components/ui/alert";
 import { buttonClasses } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { TimeRangeInput } from "@/components/ui/time-input";
 import { useBrowserTimeZone } from "@/lib/hooks/use-browser-time-zone";
-import { minutesToTime, timeToMinutes } from "@/lib/time";
 import { saveHoursStepAction, type OnboardingState } from "@/server/actions/onboarding";
 import { OnboardingActions, OnboardingCard } from "./onboarding-card";
 
@@ -20,36 +20,6 @@ const groupLabels: Record<keyof HourGroups, string> = {
   friday: "Piątek",
   weekend: "Sob. – Niedz.",
 };
-
-function TimeInput({
-  id,
-  label,
-  value,
-  disabled,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: number;
-  disabled: boolean;
-  onChange: (minutes: number) => void;
-}) {
-  return (
-    <input
-      id={id}
-      type="time"
-      step={900}
-      aria-label={label}
-      value={minutesToTime(value)}
-      disabled={disabled}
-      onChange={(event) => {
-        const minutes = timeToMinutes(event.target.value);
-        if (minutes !== null) onChange(minutes);
-      }}
-      className="h-9 w-24 rounded-sm border border-border-strong bg-surface px-2 text-xs tabular-nums disabled:bg-subtle disabled:text-text-muted"
-    />
-  );
-}
 
 export function HoursStep({
   defaultTimeZone,
@@ -120,25 +90,13 @@ export function HoursStep({
                     {groupLabels[key]}
                   </span>
                   {group.enabled ? (
-                    <div className="flex items-center gap-2">
-                      <TimeInput
-                        id={`${key}-start`}
-                        label={`${groupLabels[key]}: początek`}
-                        value={group.start}
-                        disabled={false}
-                        onChange={(start) => update(key, { start })}
-                      />
-                      <span aria-hidden="true" className="text-text-muted">
-                        –
-                      </span>
-                      <TimeInput
-                        id={`${key}-end`}
-                        label={`${groupLabels[key]}: koniec`}
-                        value={group.end}
-                        disabled={false}
-                        onChange={(end) => update(key, { end })}
-                      />
-                    </div>
+                    <TimeRangeInput
+                      label={groupLabels[key]}
+                      start={group.start}
+                      end={group.end}
+                      invalid={Boolean(error)}
+                      onChange={(range) => update(key, range)}
+                    />
                   ) : (
                     <span className="text-xs text-text-muted">Niedostępny</span>
                   )}

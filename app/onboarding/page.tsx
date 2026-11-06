@@ -110,7 +110,7 @@ export default async function OnboardingPage({
 
   return (
     <div className="min-h-screen bg-page pb-12 text-text">
-      <header className="flex h-topbar items-center justify-between border-b border-border bg-surface px-4 sm:px-8">
+      <header className="flex h-(--height-topbar) items-center justify-between border-b border-border bg-surface px-4 sm:px-8">
         <Brand />
         <SkipOnboardingButton />
       </header>

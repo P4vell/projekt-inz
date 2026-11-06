@@ -12,9 +12,22 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts", "server/**/*.test.ts", "tests/integration/**/*.test.ts"],
     passWithNoTests: true,
     fileParallelism: false,
     testTimeout: 20000,
+    projects: [
+      {
+        extends: true,
+        test: { name: "unit", include: ["lib/**/*.test.ts", "server/**/*.test.ts"] },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          include: ["tests/integration/**/*.test.ts"],
+          setupFiles: ["tests/support/integration-setup.ts"],
+        },
+      },
+    ],
   },
 });
