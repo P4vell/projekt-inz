@@ -52,26 +52,26 @@ i optymalizacji opisuje [docs/algorithms.md](docs/algorithms.md).
 
 ## Stos technologiczny
 
-| Obszar           | Wybór                                                  | Dlaczego                                                                                                                     |
-| ---------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Framework        | Next.js 16 (App Router), React 19                      | RSC i Server Actions dają walidowane mutacje bez osobnego API; natywne wsparcie Vercel i Cron.                               |
-| Język            | TypeScript (strict, `noUncheckedIndexedAccess`)        | Bezpieczeństwo typów od bazy po UI.                                                                                          |
-| Baza danych      | PostgreSQL + Drizzle ORM, sterownik `postgres`         | Constraint wykluczenia (`btree_gist`) chroni przed podwójną rezerwacją; Drizzle jest lekki i typowany.                       |
-| Uwierzytelnianie | Auth.js v5 (Google + e-mail/hasło)                     | OAuth Google z `offline_access` dla kalendarza; sesje JWT powiązane z wierszem w bazie (możliwość wylogowania innych sesji). |
-| Walidacja        | Zod                                                    | Jeden schemat dla formularza, akcji i zmiennych środowiskowych.                                                              |
-| Daty             | date-fns + @date-fns/tz                                | Poprawne obliczenia w strefach czasowych i przy zmianie czasu (DST).                                                         |
-| Style            | Tailwind CSS v4 (`@theme`)                             | Tokeny z projektu Figma w jednym miejscu, bez biblioteki komponentów.                                                        |
-| Testy            | Vitest (unit + integracyjne na PostgreSQL), Playwright | Szybkie testy logiki i realna baza w testach usług; 3 scenariusze e2e.                                                       |
-| Hosting          | Vercel + Vercel Cron                                   | Zero konfiguracji dla Next.js, cykliczna synchronizacja kalendarzy.                                                          |
+| Obszar           | Wybór                                           | Dlaczego                                                                                                                     |
+| ---------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Framework        | Next.js 16 (App Router), React 19               | RSC i Server Actions dają walidowane mutacje bez osobnego API; natywne wsparcie Vercel i Cron.                               |
+| Język            | TypeScript (strict, `noUncheckedIndexedAccess`) | Bezpieczeństwo typów od bazy po UI.                                                                                          |
+| Baza danych      | PostgreSQL w Neon + Drizzle ORM, sterownik `pg` | Constraint wykluczenia (`btree_gist`) chroni przed podwójną rezerwacją; pula TCP zalecana przez Neon dla Vercel Fluid.       |
+| Uwierzytelnianie | Auth.js v5 (Google + e-mail/hasło)              | OAuth Google z `offline_access` dla kalendarza; sesje JWT powiązane z wierszem w bazie (możliwość wylogowania innych sesji). |
+| Walidacja        | Zod                                             | Jeden schemat dla formularza, akcji i zmiennych środowiskowych.                                                              |
+| Daty             | date-fns + @date-fns/tz                         | Poprawne obliczenia w strefach czasowych i przy zmianie czasu (DST).                                                         |
+| Style            | Tailwind CSS v4 (`@theme`)                      | Tokeny z projektu Figma w jednym miejscu, bez biblioteki komponentów.                                                        |
+| Testy            | Vitest (unit + integracyjne na PostgreSQL)      | Jedno narzędzie: szybkie testy logiki i testy usług na prawdziwej bazie (gałąź Neon).                                        |
+| Hosting          | Vercel + Vercel Cron                            | Zero konfiguracji dla Next.js, cykliczna synchronizacja kalendarzy.                                                          |
 
 Zależności uruchomieniowe są ograniczone do minimum: `next`, `react`, `react-dom`, `next-auth`,
-`@auth/drizzle-adapter`, `drizzle-orm`, `postgres`, `zod`, `date-fns`, `@date-fns/tz`,
-`server-only`. Google Calendar API jest wywoływane zwykłym `fetch` (bez `googleapis`), a dialogi,
+`@auth/drizzle-adapter`, `drizzle-orm`, `pg`, `@vercel/functions`, `zod`, `date-fns`,
+`@date-fns/tz`, `server-only`. Google Calendar API jest wywoływane zwykłym `fetch` (bez `googleapis`), a dialogi,
 popovery i toasty są zbudowane na natywnych elementach przeglądarki.
 
 ## Uruchomienie lokalne
 
-Wymagania: Node.js 24 (`.nvmrc`), npm, Docker.
+Wymagania: Node.js 24 (`.nvmrc`), npm, konto w [Neon](https://neon.com/docs).
 
 1. Zainstaluj zależności (bez skryptów instalacyjnych):
 
@@ -79,11 +79,16 @@ Wymagania: Node.js 24 (`.nvmrc`), npm, Docker.
    npm ci --ignore-scripts
    ```
 
-2. Uruchom PostgreSQL. Kontener tworzy też bazę testową `slotly_test`:
+2. Przygotuj bazę w Neon:
+   - utwórz projekt (region blisko regionu funkcji Vercel, np. `eu-central-1`) i bazę `slotly`;
+   - utwórz gałąź `test` z gałęzi głównej (Branches → New branch). Testy integracyjne czyszczą
+     wszystkie tabele, więc nigdy nie wskazuj nimi gałęzi z prawdziwymi danymi;
+   - w oknie **Connect** skopiuj adresy: z włączonym _Connection pooling_ (host z `-pooler`) dla
+     `DATABASE_URL` oraz bez puli dla `DATABASE_URL_UNPOOLED` i `TEST_DATABASE_URL` (gałąź `test`).
 
-   ```bash
-   docker compose up -d
-   ```
+   Adresy z Neon zawierają `sslmode=require`; Slotly zamienia go na `sslmode=verify-full`
+   (to samo zachowanie co dziś w `pg`, bez ostrzeżenia o zmianie w `pg` 9). Rozszerzenie
+   `btree_gist` jest dostępne w Neon i tworzy je pierwsza migracja.
 
 3. Skonfiguruj zmienne środowiskowe:
 
@@ -95,8 +100,9 @@ Wymagania: Node.js 24 (`.nvmrc`), npm, Docker.
 
    | Zmienna                                | Opis                                                                                     |
    | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                         | Baza aplikacji.                                                                          |
-   | `TEST_DATABASE_URL`                    | Osobna baza dla testów integracyjnych i e2e (jest czyszczona).                           |
+   | `DATABASE_URL`                         | Baza aplikacji, adres z pulą połączeń Neon (`-pooler`).                                  |
+   | `DATABASE_URL_UNPOOLED`                | Adres bezpośredni do migracji i `drizzle-kit` (domyślnie `DATABASE_URL`).                |
+   | `TEST_DATABASE_URL`                    | Gałąź `test` w Neon dla testów integracyjnych (jest czyszczona przy każdym teście).      |
    | `APP_URL`                              | Publiczny adres aplikacji, np. `http://localhost:3000`.                                  |
    | `AUTH_SECRET`                          | Min. 32 znaki: `openssl rand -base64 32`.                                                |
    | `TOKEN_ENCRYPTION_KEY`                 | 32 bajty w base64 (szyfrowanie tokenów OAuth): `openssl rand -base64 32`.                |
@@ -145,13 +151,15 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
 
 ## Wdrożenie na Vercel
 
-1. Utwórz bazę PostgreSQL (np. Neon lub Azure Database for PostgreSQL) i ustaw `DATABASE_URL`.
-2. Zaimportuj repozytorium w Vercel. Ustaw wszystkie zmienne z tabeli powyżej (bez
-   `TEST_DATABASE_URL`), w tym `APP_URL` na adres produkcyjny.
+1. Zaimportuj repozytorium w Vercel i podłącz bazę Neon: integracja Neon w Vercel (Storage) sama
+   ustawia `DATABASE_URL` (z pulą) i `DATABASE_URL_UNPOOLED`; można też wpisać je ręcznie.
+2. Ustaw pozostałe zmienne z tabeli powyżej (bez `TEST_DATABASE_URL`), w tym `APP_URL` na adres
+   produkcyjny. Pozostaw włączone Fluid compute (domyślne): klient bazy rejestruje pulę przez
+   `attachDatabasePool`, więc bezczynne połączenia są zamykane przed uśpieniem funkcji.
 3. Zastosuj migracje na bazie produkcyjnej przed pierwszym wdrożeniem i po każdej zmianie schematu:
 
    ```bash
-   DATABASE_URL=<produkcyjny-url> npm run db:migrate
+   DATABASE_URL_UNPOOLED=<bezpośredni-url-produkcyjny> npm run db:migrate
    ```
 
 4. Dodaj produkcyjny redirect URI w Google Cloud.
@@ -163,19 +171,18 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
 
 ## Skrypty
 
-| Skrypt                    | Opis                                                                                                                       |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`             | Serwer deweloperski.                                                                                                       |
-| `npm run build` / `start` | Build produkcyjny i uruchomienie.                                                                                          |
-| `npm run lint`            | ESLint (zero ostrzeżeń).                                                                                                   |
-| `npm run format:check`    | Sprawdzenie formatowania Prettier (`format` naprawia).                                                                     |
-| `npm run typecheck`       | `tsc --noEmit`.                                                                                                            |
-| `npm test`                | Vitest: testy jednostkowe i integracyjne (wymaga `TEST_DATABASE_URL`).                                                     |
-| `npm run test:e2e`        | Playwright: buduje aplikację, uruchamia ją na porcie 3100 z bazą testową. Pierwszy raz: `npx playwright install chromium`. |
-| `npm run db:generate`     | Generowanie migracji z `server/db/schema.ts`.                                                                              |
-| `npm run db:migrate`      | Migracje bazy aplikacji (`db:migrate:test` dla testowej).                                                                  |
-| `npm run db:seed`         | Dane demonstracyjne.                                                                                                       |
-| `npm run db:studio`       | Drizzle Studio.                                                                                                            |
+| Skrypt                    | Opis                                                                   |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`             | Serwer deweloperski.                                                   |
+| `npm run build` / `start` | Build produkcyjny i uruchomienie.                                      |
+| `npm run lint`            | ESLint (zero ostrzeżeń).                                               |
+| `npm run format:check`    | Sprawdzenie formatowania Prettier (`format` naprawia).                 |
+| `npm run typecheck`       | `tsc --noEmit`.                                                        |
+| `npm test`                | Vitest: testy jednostkowe i integracyjne (wymaga `TEST_DATABASE_URL`). |
+| `npm run db:generate`     | Generowanie migracji z `server/db/schema.ts`.                          |
+| `npm run db:migrate`      | Migracje bazy aplikacji (`db:migrate:test` dla testowej).              |
+| `npm run db:seed`         | Dane demonstracyjne.                                                   |
+| `npm run db:studio`       | Drizzle Studio.                                                        |
 
 ## Testy
 
@@ -184,9 +191,11 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
   i tygodnia, rekomendacje.
 - **Integracyjne** (`tests/integration`): usługi na prawdziwym PostgreSQL, m.in. równoczesna
   rezerwacja tego samego terminu (dokładnie jedna się udaje), synchronizacja Google z API
-  podmienionym na granicy HTTP, rekomendacje, ustawienia konta.
-- **E2E** (`e2e`): rejestracja → onboarding → typ wydarzenia; rezerwacja uczestnika →
-  potwierdzenie → anulowanie z linku; ręczne spotkanie z konfliktem → wybór polecanego terminu.
+  podmienionym na granicy HTTP, rekomendacje, ustawienia konta. Główne ścieżki użytkownika są
+  sprawdzane na poziomie usług: rejestracja → onboarding → typ wydarzenia (`onboarding.test.ts`),
+  rezerwacja uczestnika → anulowanie z linku (`booking.test.ts`), ręczne spotkanie z konfliktem
+  → propozycje wolnych terminów (`manual-bookings.test.ts`). Interfejs nie ma testów w
+  przeglądarce.
 
 ## Bezpieczeństwo
 

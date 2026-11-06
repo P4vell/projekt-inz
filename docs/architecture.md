@@ -2,20 +2,20 @@
 
 ## Moduły
 
-| Katalog            | Odpowiedzialność                                                                                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/`             | Trasy App Router: landing, logowanie, onboarding, panel `/app/*`, publiczne strony `/[slug]`, linki uczestnika `/booking/[token]`, route handlery `/api/*`. |
-| `components/`      | UI: prymitywy w `components/ui` (bez zewnętrznej biblioteki), komponenty funkcjonalne w katalogach według obszaru.                                          |
-| `lib/scheduling/`  | Czysta logika domenowa bez I/O: przedziały, konflikty, generowanie terminów, ocena terminów i tygodnia, rekomendacje, wagi.                                 |
-| `lib/validation/`  | Schematy Zod współdzielone przez formularze i akcje.                                                                                                        |
-| `lib/`             | Formatowanie dat (pl, 24h), strefy czasowe, `env()`, typ `Result`, `.ics`.                                                                                  |
-| `server/actions/`  | Server Actions: walidacja, sesja, limit prób, wywołanie usługi, `revalidatePath`, efekty uboczne w `after()`.                                               |
-| `server/services/` | Logika aplikacji: rezerwacje, dostępność, typy wydarzeń, inteligentne planowanie, pulpit, konto.                                                            |
-| `server/google/`   | Klient Google Calendar na `fetch`: odświeżanie tokenów, ponawianie 429/5xx, freebusy z cache, zapis wydarzeń, synchronizacja.                               |
-| `server/auth/`     | Auth.js (Google + e-mail/hasło), scrypt, pomocnicze funkcje sesji.                                                                                          |
-| `server/db/`       | Schemat Drizzle, migracje, klient, seed.                                                                                                                    |
-| `server/email/`    | `EmailSender` (Resend lub konsola) i szablony wiadomości.                                                                                                   |
-| `proxy.ts`         | Ochrona tras `/app` i `/onboarding`, przekierowania dla zalogowanych.                                                                                       |
+| Katalog            | Odpowiedzialność                                                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `app/`             | Trasy App Router: `/` (przekierowanie do panelu lub logowania), logowanie, onboarding, panel `/app/*`, publiczne strony `/[slug]`, linki uczestnika `/booking/[token]`, route handlery `/api/*`. |
+| `components/`      | UI: prymitywy w `components/ui` (bez zewnętrznej biblioteki), komponenty funkcjonalne w katalogach według obszaru.                                                                               |
+| `lib/scheduling/`  | Czysta logika domenowa bez I/O: przedziały, konflikty, generowanie terminów, ocena terminów i tygodnia, rekomendacje, wagi.                                                                      |
+| `lib/validation/`  | Schematy Zod współdzielone przez formularze i akcje.                                                                                                                                             |
+| `lib/`             | Formatowanie dat (pl, 24h), strefy czasowe, `env()`, typ `Result`, `.ics`.                                                                                                                       |
+| `server/actions/`  | Server Actions: walidacja, sesja, limit prób, wywołanie usługi, `revalidatePath`, efekty uboczne w `after()`.                                                                                    |
+| `server/services/` | Logika aplikacji: rezerwacje, dostępność, typy wydarzeń, inteligentne planowanie, pulpit, konto.                                                                                                 |
+| `server/google/`   | Klient Google Calendar na `fetch`: odświeżanie tokenów, ponawianie 429/5xx, freebusy z cache, zapis wydarzeń, synchronizacja.                                                                    |
+| `server/auth/`     | Auth.js (Google + e-mail/hasło), scrypt, pomocnicze funkcje sesji.                                                                                                                               |
+| `server/db/`       | Schemat Drizzle, migracje, klient (`pg` Pool + `attachDatabasePool`, Neon), seed.                                                                                                                |
+| `server/email/`    | `EmailSender` (Resend lub konsola) i szablony wiadomości.                                                                                                                                        |
+| `proxy.ts`         | Ochrona tras `/app` i `/onboarding`, przekierowania dla zalogowanych.                                                                                                                            |
 
 Wszystkie moduły w `server/` importują `server-only`, więc nie mogą trafić do paczki klienta.
 
