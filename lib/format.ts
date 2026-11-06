@@ -43,6 +43,15 @@ export function formatIsoDate(value: string): string {
   return format(inZone(parseIsoDate(value), "UTC"), "EEE, d MMM yyyy", { locale: pl });
 }
 
+export function formatTimeAgo(date: Date, timeZone: string, now: Date = new Date()): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - date.getTime()) / 60_000));
+  if (minutes < 1) return "przed chwilą";
+  if (minutes < 60) return `${minutes} min temu`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} godz. temu`;
+  return formatDateTime(date, timeZone);
+}
+
 export function isIsoDate(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   return parseIsoDate(value).toISOString().slice(0, 10) === value;

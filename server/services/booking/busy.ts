@@ -9,6 +9,7 @@ import {
   connectedCalendars,
   externalEvents,
 } from "@/server/db/schema";
+import { googleBusyBlocks } from "@/server/google/freebusy";
 
 const bufferMargin = 2 * hourMs;
 
@@ -85,4 +86,26 @@ export async function syncedExternalBusyBlocks(
     start: row.startAt.getTime(),
     end: row.endAt.getTime(),
   }));
+}
+
+export async function externalBusyBlocks(
+  hostId: string,
+  range: Interval,
+  options: { executor?: Executor; excludeBookingId?: string } = {},
+): Promise<BusyBlock[]> {
+  const executor = options.executor ?? db;
+  const ignore: Interval[] = [];
+  if (options.excludeBookingId) {
+    const [excluded] = await executor
+      .select({ startAt: bookings.startAt, endAt: bookings.endAt })
+      .from(bookings)
+      .where(and(eq(bookings.id, options.excludeBookingId), eq(bookings.hostId, hostId)))
+      .limit(1);
+    if (excluded) ignore.push({ start: excluded.startAt.getTime(), end: excluded.endAt.getTime() });
+  }
+  const [synced, live] = await Promise.all([
+    syncedExternalBusyBlocks(hostId, range, executor),
+    googleBusyBlocks(hostId, range, { ignore }),
+  ]);
+  return live ? [...synced, ...live] : synced;
 }

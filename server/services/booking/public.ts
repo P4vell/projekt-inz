@@ -6,7 +6,7 @@ import { validateAnswers } from "@/lib/validation/booking";
 import { db, type Executor } from "@/server/db/client";
 import { isExclusionViolation } from "@/server/db/errors";
 import { bookingAnswers, bookings, eventTypes, profiles, users } from "@/server/db/schema";
-import { syncedExternalBusyBlocks } from "./busy";
+import { externalBusyBlocks } from "./busy";
 import { getBookingContext, getBookingContextById, type BookingContext } from "./context";
 import { alternativeSlots, checkSlot, searchInterval } from "./slots";
 import {
@@ -144,7 +144,7 @@ export async function createPublicBooking(
 
   const start = input.start;
   const end = new Date(start.getTime() + context.eventType.durationMinutes * minuteMs);
-  const externalBusy = await syncedExternalBusyBlocks(
+  const externalBusy = await externalBusyBlocks(
     context.host.id,
     searchInterval({ from: start, to: end }),
   );
@@ -231,9 +231,10 @@ export async function rescheduleByToken(
   if (!context) return fail(notFoundError);
   const start = input.start;
   const end = new Date(start.getTime() + context.eventType.durationMinutes * minuteMs);
-  const externalBusy = await syncedExternalBusyBlocks(
+  const externalBusy = await externalBusyBlocks(
     context.host.id,
     searchInterval({ from: start, to: end }),
+    { excludeBookingId: current.id },
   );
 
   let outcome:

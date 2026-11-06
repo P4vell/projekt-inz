@@ -3,6 +3,7 @@ import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { addDays } from "date-fns";
 import { and, eq, gt } from "drizzle-orm";
 import NextAuth, { CredentialsSignin, type NextAuthConfig } from "next-auth";
+import { after } from "next/server";
 import { type Adapter } from "next-auth/adapters";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -20,6 +21,7 @@ import {
 import { syncCalendarList } from "@/server/google/calendars";
 import { storeGoogleTokens } from "@/server/google/connection";
 import { googleScopes } from "@/server/google/scopes";
+import { syncGoogleConnection } from "@/server/google/sync";
 import { consumeRateLimit, rateLimitPolicies } from "@/server/rate-limit";
 import { hashToken } from "@/server/crypto";
 import { verifyAgainstDummy, verifyPassword } from "./password";
@@ -157,7 +159,12 @@ function config(): NextAuthConfig {
             expiresAtSeconds: account.expires_at,
             scope: account.scope,
           });
-          if (connection.status === "connected") await syncCalendarList(connection);
+          if (connection.status === "connected") {
+            await syncCalendarList(connection);
+            after(async () => {
+              await syncGoogleConnection(connection);
+            });
+          }
         } catch (error) {
           console.error(
             "[auth] storing Google connection failed:",

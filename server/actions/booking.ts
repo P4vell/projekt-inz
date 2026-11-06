@@ -16,10 +16,10 @@ import { bookingStartSchema, cancelReasonSchema, inviteeSchema } from "@/lib/val
 import { timeZoneSchema } from "@/lib/validation/availability";
 import { rateLimitByClient } from "@/server/rate-limit";
 import {
-  notifyBookingCancelled,
-  notifyBookingCreated,
-  notifyBookingRescheduled,
-} from "@/server/services/booking/notify";
+  afterBookingCancelled,
+  afterBookingCreated,
+  afterBookingRescheduled,
+} from "@/server/services/booking/effects";
 import {
   cancelByToken,
   createPublicBooking,
@@ -87,7 +87,7 @@ export async function createBookingAction(
     });
     if (!result.ok) return { ...withValues(result, values), alternatives: result.alternatives };
     const { booking, host, tokens } = result.data;
-    after(() => notifyBookingCreated(booking, host, tokens));
+    after(() => afterBookingCreated(booking.id, host, tokens));
     token = tokens.reschedule;
   } catch (error) {
     unstable_rethrow(error);
@@ -116,7 +116,7 @@ export async function rescheduleBookingAction(
     const result = await rescheduleByToken(parsed.data);
     if (!result.ok) return { ...result, alternatives: result.alternatives };
     const { booking, host, tokens } = result.data;
-    after(() => notifyBookingRescheduled(booking, host, tokens, { notifyHost: true }));
+    after(() => afterBookingRescheduled(booking.id, host, tokens, { notifyHost: true }));
     token = tokens.reschedule;
   } catch (error) {
     unstable_rethrow(error);
@@ -144,7 +144,7 @@ export async function cancelBookingAction(
     const result = await cancelByToken(parsed.data);
     if (!result.ok) return result;
     const { booking, host } = result.data;
-    after(() => notifyBookingCancelled(booking, host, { notifyHost: true, notifyInvitee: true }));
+    after(() => afterBookingCancelled(booking.id, host, { notifyHost: true, notifyInvitee: true }));
   } catch (error) {
     unstable_rethrow(error);
     console.error("[booking] cancel failed:", errorMessage(error));

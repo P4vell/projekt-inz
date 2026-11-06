@@ -27,7 +27,7 @@ const permissions = [
   "Aktualizacja i usuwanie wydarzeń utworzonych przez Slotly",
 ];
 
-function CalendarList({ calendars }: { calendars: CalendarOption[] }) {
+export function CalendarList({ calendars }: { calendars: CalendarOption[] }) {
   const [writeTarget, setWriteTarget] = useState(
     calendars.find((calendar) => calendar.isWriteTarget)?.id ?? "",
   );

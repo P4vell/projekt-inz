@@ -9,7 +9,7 @@ import {
   type SlotRules,
 } from "@/lib/scheduling/slots";
 import { db, type Executor } from "@/server/db/client";
-import { bookingBusyBlocks, syncedExternalBusyBlocks } from "./busy";
+import { bookingBusyBlocks, externalBusyBlocks } from "./busy";
 import { type BookingContext } from "./context";
 
 export type SlotQuery = {
@@ -63,7 +63,11 @@ export async function availableSlots(context: BookingContext, query: SlotQuery):
   const executor = query.executor ?? db;
   const [bookingBusy, externalBusy] = await Promise.all([
     bookingBusyBlocks(executor, context.host.id, interval, query.excludeBookingId),
-    query.externalBusy ?? syncedExternalBusyBlocks(context.host.id, interval, executor),
+    query.externalBusy ??
+      externalBusyBlocks(context.host.id, interval, {
+        executor,
+        excludeBookingId: query.excludeBookingId,
+      }),
   ]);
   return generateSlots({
     rules: slotRules(context),
