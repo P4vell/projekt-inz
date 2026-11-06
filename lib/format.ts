@@ -43,6 +43,24 @@ export function formatIsoDate(value: string): string {
   return format(inZone(parseIsoDate(value), "UTC"), "EEE, d MMM yyyy", { locale: pl });
 }
 
+export function formatRelativeDateTime(
+  date: Date,
+  timeZone: string,
+  now: Date = new Date(),
+): string {
+  const day = isoDateInZone(date, timeZone);
+  const today = isoDateInZone(now, timeZone);
+  const time = formatTime(date, timeZone);
+  if (day === today) return `Dziś, ${time}`;
+  if (day === addDaysToIsoDate(today, 1)) return `Jutro, ${time}`;
+  if (day === addDaysToIsoDate(today, -1)) return `Wczoraj, ${time}`;
+  const sameYear = day.slice(0, 4) === today.slice(0, 4);
+  const label = format(inZone(date, timeZone), sameYear ? "EEE, d MMM" : "EEE, d MMM yyyy", {
+    locale: pl,
+  });
+  return `${label.charAt(0).toUpperCase()}${label.slice(1)}, ${time}`;
+}
+
 export function formatTimeAgo(date: Date, timeZone: string, now: Date = new Date()): string {
   const minutes = Math.max(0, Math.round((now.getTime() - date.getTime()) / 60_000));
   if (minutes < 1) return "przed chwilą";
@@ -68,6 +86,15 @@ export function isoWeekdayOf(value: string): number {
   return day === 0 ? 7 : day;
 }
 
+export function zonedDateTime(date: string, minuteOfDay: number, timeZone: string): Date | null {
+  const [year, month, day] = date.split("-").map(Number);
+  const hours = Math.floor(minuteOfDay / 60);
+  const minutes = minuteOfDay % 60;
+  const zoned = new TZDate(year ?? 1970, (month ?? 1) - 1, day ?? 1, hours, minutes, timeZone);
+  if (zoned.getHours() !== hours || zoned.getMinutes() !== minutes) return null;
+  return new Date(zoned.getTime());
+}
+
 export function dayStartInZone(value: string, timeZone: string): Date {
   const [year, month, day] = value.split("-").map(Number);
   return new Date(new TZDate(year ?? 1970, (month ?? 1) - 1, day ?? 1, 0, 0, timeZone).getTime());
@@ -81,6 +108,10 @@ export function formatIsoMonthYear(value: string): string {
 export function formatIsoDayLong(value: string): string {
   const label = format(inZone(parseIsoDate(value), "UTC"), "EEEE, d MMMM", { locale: pl });
   return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+export function formatIsoWeekdayShort(value: string): string {
+  return format(inZone(parseIsoDate(value), "UTC"), "EEE", { locale: pl }).toUpperCase();
 }
 
 export function formatIsoDayNumber(value: string): string {

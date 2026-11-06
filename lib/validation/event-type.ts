@@ -1,6 +1,17 @@
 import { z } from "zod";
-import { eventTypeColors, locationKinds } from "@/lib/event-types";
+import { eventTypeColors, locationKinds, type LocationKind } from "@/lib/event-types";
 import { slugSchema } from "./slug";
+
+export function locationIssue(kind: LocationKind, value: string): string | null {
+  if (kind === "phone" && !/^\+?[\d\s()-]{6,20}$/.test(value)) {
+    return "Podaj poprawny numer telefonu";
+  }
+  if (kind === "in_person" && value.length < 3) return "Podaj adres spotkania";
+  if (kind === "custom_url" && !z.url({ protocol: /^https$/ }).safeParse(value).success) {
+    return "Podaj adres zaczynający się od https://";
+  }
+  return null;
+}
 
 const optionalInt = (min: number, max: number, message: string) =>
   z.number().int().min(min, message).max(max, message).nullable();
@@ -51,31 +62,8 @@ export const eventTypeSchema = z
     questions: z.array(questionSchema).max(10, "Maksymalnie 10 pytań"),
   })
   .superRefine((value, context) => {
-    const location = value.locationValue;
-    if (value.locationKind === "phone" && !/^\+?[\d\s()-]{6,20}$/.test(location)) {
-      context.addIssue({
-        code: "custom",
-        path: ["locationValue"],
-        message: "Podaj poprawny numer telefonu",
-      });
-    }
-    if (value.locationKind === "in_person" && location.length < 3) {
-      context.addIssue({
-        code: "custom",
-        path: ["locationValue"],
-        message: "Podaj adres spotkania",
-      });
-    }
-    if (value.locationKind === "custom_url") {
-      const parsed = z.url({ protocol: /^https$/ }).safeParse(location);
-      if (!parsed.success) {
-        context.addIssue({
-          code: "custom",
-          path: ["locationValue"],
-          message: "Podaj adres zaczynający się od https://",
-        });
-      }
-    }
+    const message = locationIssue(value.locationKind, value.locationValue);
+    if (message) context.addIssue({ code: "custom", path: ["locationValue"], message });
   })
   .transform((value) => ({
     ...value,
