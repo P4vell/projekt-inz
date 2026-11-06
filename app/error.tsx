@@ -26,7 +26,7 @@ export default function ErrorPage({
       actions={
         <>
           <ButtonLink href="/" variant="secondary">
-            Strona główna
+            Przejdź do Slotly
           </ButtonLink>
           <Button icon="refresh" onClick={reset}>
             Spróbuj ponownie

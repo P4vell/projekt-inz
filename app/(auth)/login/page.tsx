@@ -33,6 +33,11 @@ export default async function LoginPage({
         title="Witaj ponownie"
         description="Zaloguj się, aby zarządzać swoim kalendarzem."
       />
+      {params.account === "deleted" && (
+        <Alert tone="success" title="Twoje konto zostało usunięte" className="mb-5" live>
+          Usunęliśmy Twoje dane z Slotly. Dziękujemy za korzystanie z aplikacji.
+        </Alert>
+      )}
       {params.reset === "success" && (
         <Alert tone="success" title="Hasło zostało zmienione" className="mb-5" live>
           Zaloguj się nowym hasłem. Wylogowaliśmy Cię ze wszystkich urządzeń.

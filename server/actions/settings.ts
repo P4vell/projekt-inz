@@ -135,6 +135,6 @@ export async function deleteAccountAction(
     logError("delete", error);
     return fail(genericError);
   }
-  await signOut({ redirectTo: "/?account=deleted" });
+  await signOut({ redirectTo: "/login?account=deleted" });
   return ok({ message: "Konto zostało usunięte" });
 }

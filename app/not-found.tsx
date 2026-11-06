@@ -10,16 +10,11 @@ export default function NotFound() {
       code="404"
       icon="search"
       title="Nie znaleźliśmy tej strony"
-      description="Link mógł wygasnąć, zostać zmieniony albo zawierać literówkę. Sprawdź adres lub wróć na stronę główną."
+      description="Link mógł wygasnąć, zostać zmieniony albo zawierać literówkę. Sprawdź adres lub przejdź do Slotly."
       actions={
-        <>
-          <ButtonLink href="/" variant="secondary">
-            Strona główna
-          </ButtonLink>
-          <ButtonLink href="/app" icon="arrow" iconPosition="end">
-            Przejdź do aplikacji
-          </ButtonLink>
-        </>
+        <ButtonLink href="/" icon="arrow" iconPosition="end">
+          Przejdź do Slotly
+        </ButtonLink>
       }
     />
   );

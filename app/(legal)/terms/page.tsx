@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { LegalPage } from "@/components/marketing/legal-page";
+import { LegalPage } from "@/components/legal/legal-page";
 import { currentUserId } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Regulamin" };
