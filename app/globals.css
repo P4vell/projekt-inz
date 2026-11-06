@@ -126,7 +126,7 @@
 }
 
 @utility focus-ring {
-  outline: 3px solid color-mix(in srgb, var(--color-primary-500) 45%, transparent);
+  outline: 2px solid var(--color-primary-600);
   outline-offset: 2px;
 }
 
@@ -146,7 +146,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-primary-500) 45%, transparent);
+    outline: 2px solid var(--color-primary-600);
     outline-offset: 2px;
   }
   dialog::backdrop {
@@ -154,5 +154,15 @@
   }
   ::selection {
     background: var(--color-primary-100);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

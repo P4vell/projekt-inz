@@ -181,7 +181,7 @@ export function SlotPicker({
             <label
               key={slot.value}
               className={cn(
-                "group relative flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md border text-sm font-semibold tabular-nums has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-500/45",
+                "group relative flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md border text-sm font-semibold tabular-nums has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-600",
                 slot.recommended
                   ? "border-dashed border-teal-500 bg-teal-50 text-teal-700 has-checked:border-solid has-checked:border-teal-600 has-checked:bg-teal-600"
                   : "border-border-strong bg-surface text-primary-700 hover:bg-primary-50 has-checked:border-primary-600 has-checked:bg-primary-600",

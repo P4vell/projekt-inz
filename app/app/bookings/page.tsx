@@ -112,7 +112,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
             className="flex w-full flex-wrap items-center gap-2 lg:w-auto"
           >
             {query.tab !== "upcoming" && <input type="hidden" name="tab" value={query.tab} />}
-            <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-border-strong bg-surface px-2.5 text-text-muted focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-500/45 lg:w-56 lg:flex-none">
+            <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-border-strong bg-surface px-2.5 text-text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600 lg:w-56 lg:flex-none">
               <Icon name="search" size={17} />
               <span className="sr-only">Szukaj spotkań</span>
               <input

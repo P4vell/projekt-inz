@@ -74,7 +74,7 @@ export default async function EventTypesPage({
           />
           <form role="search" action="/app/event-types" className="w-full sm:w-52">
             {tab === "all" && <input type="hidden" name="tab" value="all" />}
-            <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-text-muted focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-500/45">
+            <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600">
               <Icon name="search" size={17} />
               <span className="sr-only">Szukaj typów wydarzeń</span>
               <input

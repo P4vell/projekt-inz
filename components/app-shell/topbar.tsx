@@ -41,7 +41,7 @@ export function Topbar({
       <form
         action="/app/bookings"
         role="search"
-        className="hidden h-9 w-60 items-center gap-2 rounded-md border border-border bg-page px-2.5 text-text-muted focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-500/45 sm:flex md:w-80"
+        className="hidden h-9 w-60 items-center gap-2 rounded-md border border-border bg-page px-2.5 text-text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600 sm:flex md:w-80"
       >
         <Icon name="search" size={18} />
         <label htmlFor="global-search" className="sr-only">

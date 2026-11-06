@@ -103,7 +103,7 @@ export function InputPrefix({
   return (
     <div
       className={cn(
-        "flex h-10 items-center overflow-hidden rounded-md border bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-500/45",
+        "flex h-10 items-center overflow-hidden rounded-md border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600",
         status === "invalid" ? "border-error" : "border-border-strong",
       )}
     >

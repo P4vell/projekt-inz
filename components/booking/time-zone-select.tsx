@@ -38,7 +38,7 @@ export function TimeZoneSelect({
   }, [autoDetect, browserTimeZone, value, options, pathname, searchParams, router]);
 
   return (
-    <label className="relative flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-2xs text-text-secondary focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-500/45">
+    <label className="relative flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-2xs text-text-secondary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-600">
       <Icon name="globe" size={17} className="shrink-0" />
       <span className="sr-only">Strefa czasowa</span>
       <select
