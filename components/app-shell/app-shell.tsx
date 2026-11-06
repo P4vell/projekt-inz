@@ -7,11 +7,9 @@ import { BrandMark } from "@/components/ui/brand";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { MobileNav } from "./mobile-nav";
-import { isActive, primaryNav, settingsNav, type NavItem } from "./nav-items";
+import { isActive, primaryNav, settingsNav, sidebarCookie, type NavItem } from "./nav-items";
 import { Topbar } from "./topbar";
 import { UserMenu, type ShellUser } from "./user-menu";
-
-export const sidebarCookie = "slotly-sidebar";
 
 function NavLink({
   item,

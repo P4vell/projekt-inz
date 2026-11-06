@@ -1,5 +1,7 @@
 import { type IconName } from "@/components/ui/icon";
 
+export const sidebarCookie = "slotly-sidebar";
+
 export type NavItem = { href: string; label: string; shortLabel: string; icon: IconName };
 
 export const primaryNav: NavItem[] = [
