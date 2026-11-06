@@ -159,7 +159,7 @@ describe("booking event sync", () => {
     expect(await syncBookingToGoogle(booking.id)).toBe("synced");
     const insert = calls.find((call) => call.method === "POST");
     expect(insert?.url).toContain("conferenceDataVersion=1");
-    expect(insert?.url).toContain("sendUpdates=none");
+    expect(insert?.url).toContain("sendUpdates=all");
     expect(insert?.body).toMatchObject({
       id: googleEventIdFor(booking.id),
       conferenceData: { createRequest: { requestId: booking.id } },

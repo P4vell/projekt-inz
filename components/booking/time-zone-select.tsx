@@ -9,7 +9,7 @@ function withTimeZone(pathname: string, query: string, timeZone: string): string
   const next = new URLSearchParams(query);
   next.set("tz", timeZone);
   next.delete("date");
-  next.delete("from");
+  next.delete("month");
   return `${pathname}?${next.toString()}`;
 }
 

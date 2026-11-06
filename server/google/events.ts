@@ -31,7 +31,7 @@ export function googleEventIdFor(bookingId: string): string {
 function eventsUrl(calendarId: string, eventId?: string, query?: Record<string, string>): string {
   const base = `${calendarApi}/calendars/${encodeURIComponent(calendarId)}/events`;
   const path = eventId ? `${base}/${encodeURIComponent(eventId)}` : base;
-  const params = new URLSearchParams({ sendUpdates: "none", ...query });
+  const params = new URLSearchParams({ sendUpdates: "all", ...query });
   return `${path}?${params}`;
 }
 

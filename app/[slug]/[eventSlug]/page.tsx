@@ -4,7 +4,7 @@ import { BookingForm } from "@/components/booking/booking-form";
 import { HostPanel } from "@/components/booking/host-panel";
 import { RescheduleForm } from "@/components/booking/manage-forms";
 import { BookingCard, PublicShell, StepLabel } from "@/components/booking/public-shell";
-import { DateStrip, SlotPicker } from "@/components/booking/slot-picker";
+import { MonthCalendar, SlotPicker } from "@/components/booking/slot-picker";
 import { TimeZoneSelect } from "@/components/booking/time-zone-select";
 import { Alert } from "@/components/ui/alert";
 import { ButtonLink } from "@/components/ui/button";
@@ -122,7 +122,7 @@ export default async function EventBookingPage({
 
   const data = await loadBookingPageData(context, {
     timeZone,
-    from: single(query.from),
+    month: single(query.month),
     date: single(query.date),
     excludeBookingId: rescheduleValid ? reschedule.booking.id : undefined,
   });
@@ -144,7 +144,7 @@ export default async function EventBookingPage({
     const chosenDate = isoDateInZone(chosen.start, timeZone);
     const slotTitle = `${formatIsoDayLong(chosenDate)} · ${formatTime(chosen.start, timeZone)}`;
     const changeHref = keep({
-      from: chosenDate,
+      month: chosenDate.slice(0, 7),
       date: chosenDate,
       picked: chosen.start.toISOString(),
     });
@@ -180,7 +180,7 @@ export default async function EventBookingPage({
         />
       );
   } else {
-    const selectedDay = data.days.find((day) => day.date === data.selectedDate);
+    const selectedSlots = data.selectedDate ? data.slotsByDate.get(data.selectedDate) : undefined;
     panel = (
       <>
         <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
@@ -209,29 +209,33 @@ export default async function EventBookingPage({
           />
         ) : (
           <>
-            <DateStrip
-              monthLabel={formatIsoMonthYear(data.from)}
+            <MonthCalendar
+              monthLabel={formatIsoMonthYear(`${data.month}-01`)}
               selected={data.selectedDate}
-              previousHref={data.previousFrom ? keep({ from: data.previousFrom }) : null}
-              nextHref={data.nextFrom ? keep({ from: data.nextFrom }) : null}
-              days={data.days.map((day) => ({
-                date: day.date,
-                weekday: day.weekday,
-                dayNumber: day.dayNumber,
-                available: day.slots.length > 0,
-                href: keep({ from: data.from, date: day.date }),
-              }))}
+              previousHref={data.previousMonth ? keep({ month: data.previousMonth }) : null}
+              nextHref={data.nextMonth ? keep({ month: data.nextMonth }) : null}
+              weeks={data.weeks.map((week) =>
+                week.map((day) => ({
+                  date: day.date,
+                  dayNumber: day.dayNumber,
+                  label: formatIsoDayLong(day.date),
+                  inMonth: day.inMonth,
+                  isToday: day.isToday,
+                  available: day.slots.length > 0,
+                  href: keep({ month: data.month, date: day.date }),
+                })),
+              )}
             />
-            {selectedDay ? (
+            {data.selectedDate && selectedSlots ? (
               <SlotPicker
-                dayLabel={formatIsoDayLong(selectedDay.date)}
+                dayLabel={formatIsoDayLong(data.selectedDate)}
                 selected={single(query.picked) ?? null}
                 submitLabel={rescheduleValid ? "Dalej — potwierdź termin" : "Dalej — podaj dane"}
                 hiddenFields={{
                   tz: timeZone,
                   ...(rescheduleToken ? { reschedule: rescheduleToken } : {}),
                 }}
-                slots={selectedDay.slots.map((slot) => ({
+                slots={selectedSlots.map((slot) => ({
                   value: slot.start.toISOString(),
                   label: formatTime(slot.start, timeZone),
                   recommended: data.recommended.has(slot.start.getTime()),
@@ -239,7 +243,7 @@ export default async function EventBookingPage({
               />
             ) : (
               <p className="rounded-md bg-subtle p-4 text-center text-sm text-text-secondary">
-                Brak wolnych terminów w tych dniach. Przejdź dalej, aby zobaczyć kolejne.
+                Brak wolnych terminów w tym miesiącu. Przejdź do kolejnego miesiąca.
               </p>
             )}
           </>

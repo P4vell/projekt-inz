@@ -3,110 +3,155 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 
-export type StripDay = {
+export type CalendarDay = {
   date: string;
-  weekday: string;
   dayNumber: string;
+  label: string;
+  inMonth: boolean;
+  isToday: boolean;
   available: boolean;
   href: string;
 };
 
-export function DateStrip({
+const weekdayHeaders = [
+  { short: "Pn", long: "Poniedziałek" },
+  { short: "Wt", long: "Wtorek" },
+  { short: "Śr", long: "Środa" },
+  { short: "Cz", long: "Czwartek" },
+  { short: "Pt", long: "Piątek" },
+  { short: "So", long: "Sobota" },
+  { short: "Nd", long: "Niedziela" },
+];
+
+function MonthNavLink({
+  href,
+  label,
+  direction,
+}: {
+  href: string | null;
+  label: string;
+  direction: "previous" | "next";
+}) {
+  const classes =
+    "grid size-10 place-items-center rounded-md text-text-secondary hover:bg-subtle hover:text-text";
+  const icon = <Icon name="chevron" className={direction === "previous" ? "rotate-180" : ""} />;
+  if (!href) {
+    return (
+      <span className={cn(classes, "opacity-40")} aria-hidden="true">
+        {icon}
+      </span>
+    );
+  }
+  return (
+    <Link href={href} scroll={false} className={classes} aria-label={label}>
+      {icon}
+    </Link>
+  );
+}
+
+export function MonthCalendar({
   monthLabel,
-  days,
+  weeks,
   selected,
   previousHref,
   nextHref,
 }: {
   monthLabel: string;
-  days: StripDay[];
+  weeks: CalendarDay[][];
   selected: string | null;
   previousHref: string | null;
   nextHref: string | null;
 }) {
-  const navClasses =
-    "grid size-10 place-items-center rounded-md text-text-secondary hover:bg-subtle hover:text-text";
   return (
-    <nav aria-label="Wybór dnia">
+    <div className="mb-6">
       <div className="flex items-center justify-between">
-        {previousHref ? (
-          <Link
-            href={previousHref}
-            scroll={false}
-            className={navClasses}
-            aria-label="Poprzednie dni"
-          >
-            <Icon name="chevron" className="rotate-180" />
-          </Link>
-        ) : (
-          <span className={cn(navClasses, "opacity-40")} aria-hidden="true">
-            <Icon name="chevron" className="rotate-180" />
-          </span>
-        )}
-        <strong className="text-sm" aria-live="polite">
+        <MonthNavLink href={previousHref} label="Poprzedni miesiąc" direction="previous" />
+        <h3 className="text-sm font-bold" aria-live="polite">
           {monthLabel}
-        </strong>
-        {nextHref ? (
-          <Link href={nextHref} scroll={false} className={navClasses} aria-label="Następne dni">
-            <Icon name="chevron" />
-          </Link>
-        ) : (
-          <span className={cn(navClasses, "opacity-40")} aria-hidden="true">
-            <Icon name="chevron" />
-          </span>
-        )}
+        </h3>
+        <MonthNavLink href={nextHref} label="Następny miesiąc" direction="next" />
       </div>
-      <ul className="mt-4 mb-7 grid grid-cols-5 gap-2">
-        {days.map((day) => {
-          const isSelected = day.date === selected;
-          const content = (
-            <>
-              <span className="text-2xs font-semibold uppercase">{day.weekday}</span>
-              <strong className="text-[17px] tabular-nums">{day.dayNumber}</strong>
-              {day.available && !isSelected && (
-                <i
-                  className="absolute bottom-1.5 size-1 rounded-full bg-current"
-                  aria-hidden="true"
-                />
-              )}
-            </>
-          );
-          const classes =
-            "relative flex h-17 flex-col items-center justify-center rounded-md border text-text-secondary";
-          return (
-            <li key={day.date}>
-              {day.available ? (
-                <Link
-                  href={day.href}
-                  scroll={false}
-                  aria-current={isSelected ? "date" : undefined}
-                  aria-label={`${day.weekday} ${day.dayNumber}${isSelected ? ", wybrany" : ""}`}
-                  className={cn(
-                    classes,
-                    isSelected
-                      ? "border-primary-600 bg-primary-600 text-white"
-                      : "border-border bg-surface hover:border-primary-200 hover:bg-primary-50",
-                  )}
-                >
-                  {content}
-                </Link>
-              ) : (
-                <span
-                  className={cn(classes, "cursor-not-allowed border-border bg-subtle opacity-60")}
-                  aria-label={`${day.weekday} ${day.dayNumber}, brak wolnych terminów`}
-                >
-                  {content}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      <table className="mt-3 w-full table-fixed border-separate border-spacing-1 sm:border-spacing-1.5">
+        <caption className="sr-only">{`Dostępne dni — ${monthLabel}`}</caption>
+        <thead>
+          <tr>
+            {weekdayHeaders.map((header) => (
+              <th
+                key={header.short}
+                scope="col"
+                abbr={header.long}
+                className="pb-1 text-2xs font-semibold text-text-muted uppercase"
+              >
+                {header.short}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((week) => (
+            <tr key={week[0]?.date}>
+              {week.map((day) => {
+                const isSelected = day.date === selected;
+                const classes =
+                  "relative flex h-11 items-center justify-center rounded-md border text-sm tabular-nums sm:h-12";
+                let content: React.ReactNode;
+                if (!day.inMonth) {
+                  content = <span className="block h-11 sm:h-12" aria-hidden="true" />;
+                } else if (day.available) {
+                  content = (
+                    <Link
+                      href={day.href}
+                      scroll={false}
+                      aria-current={isSelected ? "date" : undefined}
+                      aria-label={`${day.label}, ${isSelected ? "wybrany" : "dostępne terminy"}`}
+                      className={cn(
+                        classes,
+                        "font-semibold",
+                        isSelected
+                          ? "border-primary-600 bg-primary-600 text-white"
+                          : "border-primary-200 bg-surface text-primary-700 hover:bg-primary-50",
+                      )}
+                    >
+                      {day.dayNumber}
+                      {day.isToday && (
+                        <i
+                          className="absolute bottom-1 size-1 rounded-full bg-current"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </Link>
+                  );
+                } else {
+                  content = (
+                    <span
+                      className={cn(classes, "border-transparent bg-subtle text-text-muted")}
+                      aria-label={`${day.label}, brak wolnych terminów`}
+                    >
+                      {day.dayNumber}
+                    </span>
+                  );
+                }
+                return (
+                  <td key={day.date} className="p-0">
+                    {content}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 export type SlotOption = { value: string; label: string; recommended: boolean };
+
+function slotCountLabel(count: number): string {
+  if (count === 1) return "1 dostępny termin";
+  const few = count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14);
+  return few ? `${count} dostępne terminy` : `${count} dostępnych terminów`;
+}
 
 export function SlotPicker({
   dayLabel,
@@ -121,13 +166,6 @@ export function SlotPicker({
   hiddenFields: Record<string, string>;
   submitLabel: string;
 }) {
-  const count = slots.length;
-  const countLabel =
-    count === 1
-      ? "1 dostępny termin"
-      : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14)
-        ? `${count} dostępne terminy`
-        : `${count} dostępnych terminów`;
   return (
     <form method="get">
       {Object.entries(hiddenFields).map(([name, value]) => (
@@ -136,7 +174,7 @@ export function SlotPicker({
       <fieldset>
         <legend className="mb-3 flex w-full items-center justify-between">
           <strong className="text-xs">{dayLabel}</strong>
-          <span className="text-2xs text-text-muted">{countLabel}</span>
+          <span className="text-2xs text-text-muted">{slotCountLabel(slots.length)}</span>
         </legend>
         <div className="grid grid-cols-2 gap-2">
           {slots.map((slot) => (

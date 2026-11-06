@@ -1,47 +1,35 @@
 import "server-only";
-import {
-  addDaysToIsoDate,
-  formatIsoDayNumber,
-  isIsoDate,
-  isoDateInZone,
-  isoWeekdayOf,
-} from "@/lib/format";
+import { isIsoMonth, monthGrid, shiftMonth } from "@/lib/calendar-grid";
+import { formatIsoDayNumber, isoDateInZone } from "@/lib/format";
 import { dayMs, minuteMs } from "@/lib/scheduling/intervals";
 import { groupSlotsByDate, type Slot } from "@/lib/scheduling/slots";
-import { weekdayShortName } from "@/lib/time";
 import { type BookingContext } from "./context";
 import { availableSlots, recommendedSlots } from "./slots";
 
-export const stripLength = 5;
 const maxLookaheadDays = 90;
 
 export type BookingPageDay = {
   date: string;
-  weekday: string;
   dayNumber: string;
+  inMonth: boolean;
+  isToday: boolean;
   slots: Slot[];
 };
 
 export type BookingPageData = {
-  now: Date;
-  today: string;
-  from: string;
-  days: BookingPageDay[];
+  month: string;
+  weeks: BookingPageDay[][];
   selectedDate: string | null;
-  previousFrom: string | null;
-  nextFrom: string | null;
+  previousMonth: string | null;
+  nextMonth: string | null;
   recommended: Set<number>;
   allSlots: Slot[];
+  slotsByDate: Map<string, Slot[]>;
 };
 
 export async function loadBookingPageData(
   context: BookingContext,
-  options: {
-    timeZone: string;
-    from?: unknown;
-    date?: unknown;
-    excludeBookingId?: string;
-  },
+  options: { timeZone: string; month?: unknown; date?: unknown; excludeBookingId?: string },
 ): Promise<BookingPageData> {
   const now = new Date();
   const windowDays = Math.min(context.eventType.bookingWindowDays, maxLookaheadDays);
@@ -53,48 +41,42 @@ export async function loadBookingPageData(
     now,
     excludeBookingId: options.excludeBookingId,
   });
-  const byDate = groupSlotsByDate(allSlots, options.timeZone);
+  const slotsByDate = groupSlotsByDate(allSlots, options.timeZone);
   const today = isoDateInZone(now, options.timeZone);
-  const lastDate = isoDateInZone(windowEnd, options.timeZone);
+  const firstMonth = today.slice(0, 7);
+  const lastMonth = isoDateInZone(windowEnd, options.timeZone).slice(0, 7);
   const firstAvailable = allSlots[0] ? isoDateInZone(allSlots[0].start, options.timeZone) : null;
 
   const requestedDate =
-    isIsoDate(options.date) && options.date >= today && options.date <= lastDate
-      ? options.date
+    typeof options.date === "string" && slotsByDate.has(options.date) ? options.date : null;
+  const requestedMonth =
+    isIsoMonth(options.month) && options.month >= firstMonth && options.month <= lastMonth
+      ? options.month
       : null;
-  const requestedFrom =
-    isIsoDate(options.from) && options.from >= today && options.from <= lastDate
-      ? options.from
-      : null;
-  const from = requestedFrom ?? requestedDate ?? firstAvailable ?? today;
+  const month =
+    requestedMonth ?? requestedDate?.slice(0, 7) ?? firstAvailable?.slice(0, 7) ?? firstMonth;
 
-  const days: BookingPageDay[] = Array.from({ length: stripLength }, (_, index) => {
-    const date = addDaysToIsoDate(from, index);
-    return {
+  const weeks = monthGrid(month).map((week) =>
+    week.map((date) => ({
       date,
-      weekday: weekdayShortName(isoWeekdayOf(date)).replace(".", ""),
       dayNumber: formatIsoDayNumber(date),
-      slots: byDate.get(date) ?? [],
-    };
-  });
+      inMonth: date.startsWith(month),
+      isToday: date === today,
+      slots: slotsByDate.get(date) ?? [],
+    })),
+  );
+  const inMonthAvailable = weeks.flat().find((day) => day.inMonth && day.slots.length > 0)?.date;
   const selectedDate =
-    (requestedDate && days.some((day) => day.date === requestedDate && day.slots.length > 0)
-      ? requestedDate
-      : null) ??
-    days.find((day) => day.slots.length > 0)?.date ??
-    null;
+    requestedDate && requestedDate.startsWith(month) ? requestedDate : (inMonthAvailable ?? null);
 
-  const previous = addDaysToIsoDate(from, -stripLength);
-  const next = addDaysToIsoDate(from, stripLength);
   return {
-    now,
-    today,
-    from,
-    days,
+    month,
+    weeks,
     selectedDate,
-    previousFrom: from > today ? (previous < today ? today : previous) : null,
-    nextFrom: next <= lastDate ? next : null,
+    previousMonth: month > firstMonth ? shiftMonth(month, -1) : null,
+    nextMonth: month < lastMonth ? shiftMonth(month, 1) : null,
     recommended: new Set(recommendedSlots(allSlots, now, 3).map((slot) => slot.start.getTime())),
     allSlots,
+    slotsByDate,
   };
 }
