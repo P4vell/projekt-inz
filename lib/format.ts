@@ -43,6 +43,41 @@ export function formatIsoDate(value: string): string {
   return format(inZone(parseIsoDate(value), "UTC"), "EEE, d MMM yyyy", { locale: pl });
 }
 
+export function isIsoDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return parseIsoDate(value).toISOString().slice(0, 10) === value;
+}
+
+export function addDaysToIsoDate(value: string, days: number): string {
+  const date = parseIsoDate(value);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function isoWeekdayOf(value: string): number {
+  const day = parseIsoDate(value).getUTCDay();
+  return day === 0 ? 7 : day;
+}
+
+export function dayStartInZone(value: string, timeZone: string): Date {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(new TZDate(year ?? 1970, (month ?? 1) - 1, day ?? 1, 0, 0, timeZone).getTime());
+}
+
+export function formatIsoMonthYear(value: string): string {
+  const label = format(inZone(parseIsoDate(value), "UTC"), "LLLL yyyy", { locale: pl });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+export function formatIsoDayLong(value: string): string {
+  const label = format(inZone(parseIsoDate(value), "UTC"), "EEEE, d MMMM", { locale: pl });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+export function formatIsoDayNumber(value: string): string {
+  return String(parseIsoDate(value).getUTCDate());
+}
+
 export function formatIsoDateRange(start: string, end: string): string {
   const from = inZone(parseIsoDate(start), "UTC");
   const to = inZone(parseIsoDate(end), "UTC");
