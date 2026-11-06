@@ -20,6 +20,18 @@ export async function issueBookingTokens(
   return { reschedule, cancel };
 }
 
+export async function issueRescheduleToken(
+  executor: Executor,
+  bookingId: string,
+  expiresAt: Date,
+): Promise<string> {
+  const token = generateToken();
+  await executor
+    .insert(bookingTokens)
+    .values({ bookingId, purpose: "reschedule", tokenHash: hashToken(token), expiresAt });
+  return token;
+}
+
 export async function revokeBookingTokens(executor: Executor, bookingId: string): Promise<void> {
   await executor
     .update(bookingTokens)

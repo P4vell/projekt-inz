@@ -4,7 +4,7 @@ import { NewBookingButton } from "@/components/bookings/new-booking-button";
 import { CalendarView, type CalendarViewMode } from "@/components/calendar/calendar-view";
 import { PageHeading } from "@/components/ui/card";
 import { monthGrid, startOfIsoWeek, weekDates } from "@/lib/calendar-grid";
-import { layoutCalendarDays, visibleHours, type CalendarItem } from "@/lib/calendar-layout";
+import { layoutCalendarDays, visibleHours } from "@/lib/calendar-layout";
 import {
   addDaysToIsoDate,
   dayStartInZone,
@@ -14,9 +14,9 @@ import {
 } from "@/lib/format";
 import { timeZoneAbbreviation } from "@/lib/time-zones";
 import { requireOnboardedUser } from "@/server/auth/session";
-import { syncedExternalBusyBlocks } from "@/server/services/booking/busy";
 import { bookingDetailsView, eventTypeOptions } from "@/server/services/booking-views";
-import { getHostBookingDetails, listHostBookingsInRange } from "@/server/services/bookings";
+import { getHostBookingDetails } from "@/server/services/bookings";
+import { calendarItems } from "@/server/services/calendar-items";
 
 export const metadata: Metadata = { title: "Kalendarz" };
 
@@ -51,33 +51,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
     end: dayStartInZone(addDaysToIsoDate(last, 1), timeZone).getTime(),
   };
 
-  const [bookingRows, busy, eventTypes, details] = await Promise.all([
-    listHostBookingsInRange(user.id, range),
-    syncedExternalBusyBlocks(user.id, range),
+  const [items, eventTypes, details] = await Promise.all([
+    calendarItems(user.id, range),
     eventTypeOptions(user.id),
     selectedId ? getHostBookingDetails(user.id, selectedId) : Promise.resolve(null),
   ]);
-
-  const items: CalendarItem[] = [
-    ...bookingRows.map((row) => ({
-      id: row.id,
-      kind: row.status === "pending" ? ("pending" as const) : ("booking" as const),
-      title: row.title,
-      start: row.startAt.getTime(),
-      end: row.endAt.getTime(),
-      bookingId: row.id,
-      meta: row.inviteeName,
-    })),
-    ...busy.map((block, index) => ({
-      id: block.id ?? `busy:${index}`,
-      kind: block.source === "focus" ? ("focus" as const) : ("busy" as const),
-      title: block.source === "focus" ? "Czas skupienia" : (block.title ?? "Zajęty"),
-      start: block.start,
-      end: block.end,
-      bookingId: null,
-      meta: block.source === "focus" ? null : "Google Calendar",
-    })),
-  ];
   const days = layoutCalendarDays(items, dates, timeZone);
   const hours = visibleHours(days);
   const [nowHour = 0, nowMinutes = 0] = formatTime(now, timeZone).split(":").map(Number);

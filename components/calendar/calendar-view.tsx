@@ -40,6 +40,7 @@ const kindClasses: Record<CalendarItemKind, string> = {
   pending: "border border-dashed border-primary-400 bg-primary-50 text-primary-700",
   busy: "busy-stripes text-slate-600",
   focus: "border-l-3 border-warning bg-warning-bg text-warning",
+  suggested: "border border-dashed border-teal-500 bg-teal-50 text-teal-700",
 };
 
 const legend: Array<{ kind: CalendarItemKind; label: string }> = [
@@ -47,6 +48,7 @@ const legend: Array<{ kind: CalendarItemKind; label: string }> = [
   { kind: "pending", label: "Oczekuje na potwierdzenie" },
   { kind: "busy", label: "Zajęty w Google" },
   { kind: "focus", label: "Czas skupienia" },
+  { kind: "suggested", label: "Polecany termin" },
 ];
 
 function calendarHref(view: CalendarViewMode, date: string, booking?: string): string {
@@ -84,10 +86,12 @@ function SegmentBlock({
   segment,
   hours,
   onOpen,
+  onCreate,
 }: {
   segment: DaySegment;
   hours: { start: number; end: number };
   onOpen: (bookingId: string) => void;
+  onCreate: (date: string, minute: number) => void;
 }) {
   const top = ((segment.startMinute - hours.start * 60) / 60) * hourHeight;
   const height = Math.max(18, ((segment.endMinute - segment.startMinute) / 60) * hourHeight - 2);
@@ -100,7 +104,10 @@ function SegmentBlock({
   };
   const content = (
     <>
-      <span className="block text-2xs font-semibold tabular-nums">{segmentTime(segment)}</span>
+      <span className="flex items-center gap-1 text-2xs font-semibold tabular-nums">
+        {segment.kind === "suggested" && <Icon name="sparkles" size={12} />}
+        {segmentTime(segment)}
+      </span>
       <strong className="block truncate text-2xs text-text">{segment.title}</strong>
       {segment.meta && height > 44 && (
         <small className="block truncate text-2xs text-text-muted">{segment.meta}</small>
@@ -111,6 +118,22 @@ function SegmentBlock({
     "absolute z-10 overflow-hidden rounded-sm px-1.5 py-1 text-left",
     kindClasses[segment.kind],
   );
+  if (segment.kind === "suggested") {
+    return (
+      <button
+        type="button"
+        style={style}
+        className={cn(className, "hover:shadow-md")}
+        onClick={(event) => {
+          event.stopPropagation();
+          onCreate(segment.date, segment.startMinute);
+        }}
+        aria-label={`Polecany termin ${segmentTime(segment)} — utwórz spotkanie`}
+      >
+        {content}
+      </button>
+    );
+  }
   if (segment.bookingId) {
     const bookingId = segment.bookingId;
     return (
@@ -151,7 +174,7 @@ function AllDayChip({ segment, onOpen }: { segment: DaySegment; onOpen: (id: str
   return <span className={className}>{segment.title}</span>;
 }
 
-function TimeGrid({
+export function TimeGrid({
   dates,
   days,
   hours,
@@ -274,6 +297,7 @@ function TimeGrid({
                     segment={segment}
                     hours={hours}
                     onOpen={onOpen}
+                    onCreate={onCreate}
                   />
                 ))}
                 {date === today && nowVisible && (
@@ -394,6 +418,31 @@ function MonthGrid({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+export function CalendarLegend({
+  kinds,
+  hint,
+}: {
+  kinds: readonly CalendarItemKind[];
+  hint?: string;
+}) {
+  return (
+    <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-4 py-2 text-2xs text-text-secondary">
+      {legend
+        .filter((entry) => kinds.includes(entry.kind))
+        .map((entry) => (
+          <span key={entry.kind} className="flex items-center gap-1.5">
+            <i
+              aria-hidden
+              className={cn("inline-block size-2.5 rounded-sm", kindClasses[entry.kind])}
+            />
+            {entry.label}
+          </span>
+        ))}
+      {hint && <span className="text-text-muted">{hint}</span>}
     </div>
   );
 }
@@ -531,20 +580,10 @@ export function CalendarView({
         />
       )}
 
-      <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-4 py-2 text-2xs text-text-secondary">
-        {legend.map((entry) => (
-          <span key={entry.kind} className="flex items-center gap-1.5">
-            <i
-              aria-hidden
-              className={cn("inline-block size-2.5 rounded-sm", kindClasses[entry.kind])}
-            />
-            {entry.label}
-          </span>
-        ))}
-        {view !== "month" && (
-          <span className="text-text-muted">Kliknij wolne pole, aby dodać spotkanie.</span>
-        )}
-      </div>
+      <CalendarLegend
+        kinds={["booking", "pending", "busy", "focus"]}
+        hint={view !== "month" ? "Kliknij wolne pole, aby dodać spotkanie." : undefined}
+      />
 
       {draft && (
         <BookingDialog

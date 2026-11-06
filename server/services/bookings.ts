@@ -1,9 +1,9 @@
 import "server-only";
 import { and, asc, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import { fail, notFoundError, type Failure } from "@/lib/result";
-import { nearestSlots } from "@/lib/scheduling/alternatives";
 import { findConflicts, type Conflict } from "@/lib/scheduling/conflicts";
 import { dayMs, minuteMs, type Interval } from "@/lib/scheduling/intervals";
+import { rankSlots } from "@/lib/scheduling/scoring";
 import { generateSlots, type Slot } from "@/lib/scheduling/slots";
 import { addDaysToIsoDate, dayStartInZone, zonedDateTime } from "@/lib/format";
 import {
@@ -18,6 +18,7 @@ import { getDefaultSchedule, scheduleForEventType } from "./availability";
 import { bookingBusyBlocks, externalBusyBlocks } from "./booking/busy";
 import { lockHost, type Booking, type NotificationHost } from "./booking/public";
 import { issueBookingTokens, revokeBookingTokens, type BookingTokenPair } from "./booking/tokens";
+import { planningContext, scheduleAvailability } from "./smart/planning";
 
 export const bookingsPageSize = 20;
 
@@ -251,18 +252,15 @@ export async function checkHostConflicts(
   const conflicts = await conflictsFor(userId, candidate, {
     excludeBookingId: input.bookingId ?? undefined,
   });
-  const suggestions =
-    conflicts.length > 0
-      ? await suggestFreeSlots(userId, {
-          date: input.date,
-          target: start,
-          durationMinutes: input.durationMinutes,
-          buffers,
-          excludeBookingId: input.bookingId ?? undefined,
-          timeZone,
-          now,
-        })
-      : [];
+  const suggestions = await suggestFreeSlots(userId, {
+    date: input.date,
+    target: start,
+    durationMinutes: input.durationMinutes,
+    buffers,
+    excludeBookingId: input.bookingId ?? undefined,
+    timeZone,
+    now,
+  });
   return {
     ok: true,
     data: {
@@ -303,6 +301,9 @@ async function suggestFreeSlots(
     bookingBusyBlocks(db, userId, range, input.excludeBookingId),
     externalBusyBlocks(userId, range, { excludeBookingId: input.excludeBookingId }),
   ]);
+  const availability = scheduleAvailability(schedule);
+  if (!availability) return [];
+  const busy = [...bookingBusy, ...external];
   const slots = generateSlots({
     rules: {
       durationMinutes: input.durationMinutes,
@@ -313,25 +314,22 @@ async function suggestFreeSlots(
       bookingWindowDays: 365,
       maxBookingsPerDay: null,
     },
-    availability: {
-      timeZone: schedule.timeZone,
-      weekly: schedule.rules.map((rule) => ({
-        weekday: rule.weekday,
-        startMinute: rule.startMinute,
-        endMinute: rule.endMinute,
-      })),
-      overrides: schedule.overrides.map((override) => ({
-        startDate: override.startDate,
-        endDate: override.endDate,
-        isUnavailable: override.isUnavailable,
-        ranges: override.ranges,
-      })),
-    },
-    busy: [...bookingBusy, ...external],
+    availability,
+    busy,
     range: { from, to },
     now: input.now,
   });
-  return nearestSlots(slots, input.target, 3);
+  const planning = await planningContext({
+    hostId: userId,
+    timeZone: input.timeZone,
+    availability,
+    busy,
+  });
+  return rankSlots(
+    slots,
+    { ...planning, now: input.now, mode: "around", reference: input.target },
+    { count: 3, exclude: input.target },
+  ).sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
 export type ManualBookingFailure = Failure & { conflicts?: ConflictView[]; suggestions?: string[] };

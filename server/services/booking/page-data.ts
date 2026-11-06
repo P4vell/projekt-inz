@@ -4,7 +4,8 @@ import { formatIsoDayNumber, isoDateInZone } from "@/lib/format";
 import { dayMs, minuteMs } from "@/lib/scheduling/intervals";
 import { groupSlotsByDate, type Slot } from "@/lib/scheduling/slots";
 import { type BookingContext } from "./context";
-import { availableSlots, recommendedSlots } from "./slots";
+import { rankSlots } from "@/lib/scheduling/scoring";
+import { availableSlotsWithBusy, slotScoringContext } from "./slots";
 
 const maxLookaheadDays = 90;
 
@@ -36,10 +37,13 @@ export async function loadBookingPageData(
   const windowEnd = new Date(
     now.getTime() + windowDays * dayMs + context.eventType.durationMinutes * minuteMs,
   );
-  const allSlots = await availableSlots(context, {
+  const { slots: allSlots, busy } = await availableSlotsWithBusy(context, {
     range: { from: now, to: windowEnd },
     now,
     excludeBookingId: options.excludeBookingId,
+  });
+  const recommended = rankSlots(allSlots, await slotScoringContext(context, busy, now), {
+    count: 3,
   });
   const slotsByDate = groupSlotsByDate(allSlots, options.timeZone);
   const today = isoDateInZone(now, options.timeZone);
@@ -75,7 +79,7 @@ export async function loadBookingPageData(
     selectedDate,
     previousMonth: month > firstMonth ? shiftMonth(month, -1) : null,
     nextMonth: month < lastMonth ? shiftMonth(month, 1) : null,
-    recommended: new Set(recommendedSlots(allSlots, now, 3).map((slot) => slot.start.getTime())),
+    recommended: new Set(recommended.map((slot) => slot.start.getTime())),
     allSlots,
     slotsByDate,
   };

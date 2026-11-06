@@ -1,7 +1,7 @@
 import { TZDate } from "@date-fns/tz";
 import { addDaysToIsoDate, dayStartInZone } from "./format";
 
-export type CalendarItemKind = "booking" | "pending" | "busy" | "focus";
+export type CalendarItemKind = "booking" | "pending" | "busy" | "focus" | "suggested";
 
 export type CalendarItem = {
   id: string;

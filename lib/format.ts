@@ -61,6 +61,30 @@ export function formatRelativeDateTime(
   return `${label.charAt(0).toUpperCase()}${label.slice(1)}, ${time}`;
 }
 
+export function formatDateTile(
+  date: Date,
+  timeZone: string,
+): { weekday: string; day: string; month: string } {
+  const zoned = inZone(date, timeZone);
+  return {
+    weekday: format(zoned, "EEE", { locale: pl }).toUpperCase(),
+    day: format(zoned, "d"),
+    month: format(zoned, "LLL", { locale: pl }).toUpperCase(),
+  };
+}
+
+export function formatStartsIn(start: Date, end: Date, now: Date, timeZone: string): string {
+  if (start <= now && now < end) return "Trwa teraz";
+  const minutes = Math.max(0, Math.round((start.getTime() - now.getTime()) / 60_000));
+  if (minutes < 60) return `Następne za ${minutes} min`;
+  if (minutes < 24 * 60) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return `Następne za ${hours} godz.${rest > 0 ? ` ${rest} min` : ""}`;
+  }
+  return `Następne: ${formatRelativeDateTime(start, timeZone, now)}`;
+}
+
 export function formatTimeAgo(date: Date, timeZone: string, now: Date = new Date()): string {
   const minutes = Math.max(0, Math.round((now.getTime() - date.getTime()) / 60_000));
   if (minutes < 1) return "przed chwilą";

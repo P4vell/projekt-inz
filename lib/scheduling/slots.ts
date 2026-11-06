@@ -87,6 +87,18 @@ function rangesForDay(
     .map((rule) => ({ start: rule.startMinute, end: rule.endMinute }));
 }
 
+export function workingIntervals(availability: AvailabilityInput, date: string): Interval[] {
+  const [year, month, dayOfMonth] = date.split("-").map(Number);
+  const timeZone = availability.timeZone;
+  const day = new TZDate(year ?? 1970, (month ?? 1) - 1, dayOfMonth ?? 1, timeZone);
+  return rangesForDay(day, availability).flatMap((range) => {
+    const start =
+      localInstant(day, range.start, timeZone) ?? windowEndInstant(day, range.start, timeZone);
+    const end = windowEndInstant(day, range.end, timeZone);
+    return end > start ? [{ start, end }] : [];
+  });
+}
+
 export function generateSlots(input: {
   rules: SlotRules;
   availability: AvailabilityInput;
