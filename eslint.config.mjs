@@ -24,12 +24,5 @@ export default defineConfig([
     },
   },
   prettier,
-  globalIgnores([
-    ".next/**",
-    "node_modules/**",
-    "server/db/migrations/**",
-    "playwright-report/**",
-    "test-results/**",
-    "next-env.d.ts",
-  ]),
+  globalIgnores([".next/**", "node_modules/**", "server/db/migrations/**", "next-env.d.ts"]),
 ]);
