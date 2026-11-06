@@ -8,7 +8,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <main className="w-full max-w-110 rounded-xl border border-border bg-surface p-6 shadow-xs sm:p-8">
         {children}
       </main>
-      <small className="mt-5 text-2xs text-text-muted">Chronimy Twoje dane zgodnie z RODO.</small>
     </div>
   );
 }

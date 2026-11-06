@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { type ReactNode } from "react";
 import { Brand } from "@/components/ui/brand";
 import { cn } from "@/lib/cn";
@@ -23,9 +22,6 @@ export function PublicShell({
         <span>
           Obsługiwane przez <strong className="text-text-secondary">Slotly</strong>
         </span>
-        <Link href="/privacy" className="hover:text-text-secondary hover:underline">
-          Polityka prywatności
-        </Link>
       </footer>
     </div>
   );

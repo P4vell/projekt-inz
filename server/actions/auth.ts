@@ -62,7 +62,6 @@ export async function registerAction(_previous: FormState, formData: FormData): 
   const parsed = registerSchema.safeParse({
     ...values,
     password: formData.get("password"),
-    terms: formData.get("terms") ?? undefined,
   });
   if (!parsed.success) {
     return withValues(fail(validationError, zodFieldErrors(parsed.error.issues)), values);

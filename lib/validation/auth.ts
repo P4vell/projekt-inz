@@ -22,7 +22,6 @@ export const registerSchema = z.object({
   name: nameSchema,
   email: emailSchema,
   password: passwordSchema,
-  terms: z.literal("on", { error: "Zaakceptuj Regulamin i Politykę prywatności" }),
 });
 
 export const passwordResetRequestSchema = z.object({ email: emailSchema });

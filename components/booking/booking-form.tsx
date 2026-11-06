@@ -204,17 +204,6 @@ export function BookingForm({
         />
       </Field>
       <SubmitButton className="mt-1 w-full">Potwierdź rezerwację</SubmitButton>
-      <p className="mt-2.5 text-center text-2xs text-text-muted">
-        Klikając przycisk, akceptujesz{" "}
-        <Link href="/terms" className="underline hover:text-text-secondary">
-          warunki rezerwacji
-        </Link>{" "}
-        i{" "}
-        <Link href="/privacy" className="underline hover:text-text-secondary">
-          politykę prywatności
-        </Link>
-        .
-      </p>
     </form>
   );
 }

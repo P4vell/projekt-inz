@@ -37,13 +37,10 @@ describe("safeCallbackUrl", () => {
 });
 
 describe("registration validation", () => {
-  it("requires terms acceptance and a strong password", () => {
+  it("requires a strong password", () => {
     const base = { name: "Anna", email: "anna@example.com", password: "Silne1haslo" };
-    expect(registerSchema.safeParse({ ...base, terms: "on" }).success).toBe(true);
-    expect(registerSchema.safeParse(base).success).toBe(false);
-    expect(registerSchema.safeParse({ ...base, password: "slabe", terms: "on" }).success).toBe(
-      false,
-    );
+    expect(registerSchema.safeParse(base).success).toBe(true);
+    expect(registerSchema.safeParse({ ...base, password: "slabe" }).success).toBe(false);
   });
 
   it("scores password strength monotonically", () => {

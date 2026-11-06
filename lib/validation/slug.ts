@@ -10,8 +10,6 @@ export const reservedSlugs = new Set([
   "booking",
   "forgot-password",
   "reset-password",
-  "privacy",
-  "terms",
   "settings",
   "admin",
   "help",
