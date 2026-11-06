@@ -1,25 +1,36 @@
 import "server-only";
-import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { attachDatabasePool } from "@vercel/functions";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import { withVerifiedTls } from "@/lib/database-url";
 import { env } from "@/lib/env";
 import * as schema from "./schema";
 
-export type Database = PostgresJsDatabase<typeof schema>;
+export type Database = NodePgDatabase<typeof schema>;
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type Executor = Database | Transaction;
 
-const globalForDb = globalThis as unknown as { slotlySql?: postgres.Sql; slotlyDb?: Database };
+const globalForDb = globalThis as unknown as { slotlyPool?: Pool; slotlyDb?: Database };
 
-export function createDatabase(url: string, max = 10): { db: Database; sql: postgres.Sql } {
-  const sql = postgres(url, { max, prepare: false, idle_timeout: 20, connect_timeout: 10 });
-  return { db: drizzle(sql, { schema }), sql };
+export function createDatabase(url: string, max = 10): { db: Database; pool: Pool } {
+  const pool = new Pool({
+    connectionString: withVerifiedTls(url),
+    max,
+    idleTimeoutMillis: 5_000,
+    connectionTimeoutMillis: 10_000,
+  });
+  pool.on("error", (error) => {
+    console.error("[db] idle client error:", error.message);
+  });
+  return { db: drizzle({ client: pool, schema }), pool };
 }
 
 function initialize(): Database {
   if (globalForDb.slotlyDb) return globalForDb.slotlyDb;
   const { DATABASE_URL, NODE_ENV } = env();
-  const { db, sql } = createDatabase(DATABASE_URL, NODE_ENV === "production" ? 5 : 10);
-  globalForDb.slotlySql = sql;
+  const { db, pool } = createDatabase(DATABASE_URL, NODE_ENV === "production" ? 5 : 10);
+  attachDatabasePool(pool);
+  globalForDb.slotlyPool = pool;
   globalForDb.slotlyDb = db;
   return db;
 }

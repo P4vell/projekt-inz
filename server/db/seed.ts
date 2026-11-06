@@ -37,7 +37,7 @@ function at(day: Date, hour: number, minute = 0): Date {
 async function seed(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error("DATABASE_URL is required");
-  const { db, sql } = createDatabase(databaseUrl, 1);
+  const { db, pool } = createDatabase(databaseUrl, 1);
 
   try {
     await db.delete(schema.users).where(eq(schema.users.email, demoEmail));
@@ -280,7 +280,7 @@ async function seed(): Promise<void> {
 
     console.warn(`Seed complete. Log in as ${demoEmail} / ${demoPassword}`);
   } finally {
-    await sql.end();
+    await pool.end();
   }
 }
 

@@ -18,8 +18,9 @@ function pgCode(error: unknown): string | undefined {
 function pgConstraint(error: unknown): string | undefined {
   let current: unknown = error;
   for (let depth = 0; depth < 4 && current; depth += 1) {
-    if (typeof current === "object" && current !== null && "constraint_name" in current) {
-      return String((current as { constraint_name?: unknown }).constraint_name);
+    if (typeof current === "object" && current !== null && "constraint" in current) {
+      const constraint = (current as { constraint?: unknown }).constraint;
+      if (typeof constraint === "string") return constraint;
     }
     current =
       typeof current === "object" && current !== null

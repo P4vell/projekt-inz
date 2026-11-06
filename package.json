@@ -17,7 +17,6 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --import tsx --conditions=react-server server/db/migrate.ts",
     "db:migrate:test": "node --import tsx --conditions=react-server server/db/migrate.ts --test",
@@ -27,20 +26,21 @@
   "dependencies": {
     "@auth/drizzle-adapter": "1.11.3",
     "@date-fns/tz": "1.5.0",
+    "@vercel/functions": "3.11.0",
     "date-fns": "4.4.0",
     "drizzle-orm": "0.45.4",
     "next": "16.4.5",
     "next-auth": "5.0.0-beta.32",
-    "postgres": "4.1.0",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0",
     "@tailwindcss/postcss": "4.3.4",
     "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",
@@ -54,5 +54,13 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
     "vitest": "5.1.0"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.5"
+    }
   }
 }

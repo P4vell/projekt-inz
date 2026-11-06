@@ -43,7 +43,7 @@ export async function consumeRateLimit(key: string, policy: RateLimitPolicy): Pr
       end
     returning count
   `);
-  const count = Number(rows[0]?.count ?? 0);
+  const count = Number(rows.rows[0]?.count ?? 0);
   return count <= policy.limit;
 }
 
