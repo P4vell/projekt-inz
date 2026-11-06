@@ -1,9 +1,68 @@
 # Algorytmy planowania
 
-Ten dokument opisuje logikę inteligentnego planowania w Slotly. Cała logika domenowa jest czysta
+Ten dokument opisuje wykrywanie konfliktów, generowanie terminów i logikę inteligentnego planowania
+w Slotly. Cała logika domenowa jest czysta
 (bez I/O) i znajduje się w `lib/scheduling`. Warstwa `server/services/smart` jedynie ładuje dane,
 zapisuje rekomendacje i wykonuje akcje. Wszystkie wagi i progi są w jednym typowanym obiekcie
 `smartConfig` (`lib/scheduling/weights.ts`).
+
+## Przedziały czasu
+
+Plik: `lib/scheduling/intervals.ts`. Przedział to para `{ start, end }` w milisekundach UTC,
+półotwarta: `[start, end)`. Dzięki temu spotkania stykające się końcem i początkiem (10:00–11:00
+i 11:00–12:00) nie kolidują.
+
+- `overlaps(a, b) = a.start < b.end ∧ b.start < a.end` (puste przedziały nigdy nie kolidują);
+- `expandInterval(i, przed, po)` poszerza przedział o bufory w minutach;
+- `mergeIntervals` sortuje i scala przedziały nachodzące lub stykające się;
+- `subtractIntervals(baza, zajęte)` i `intersectIntervals(a, b)` działają liniowo na
+  posortowanych, scalonych listach.
+
+## Wykrywanie konfliktów: `findConflicts`
+
+Plik: `lib/scheduling/conflicts.ts`. Wejście to kandydat (przedział z buforami przed i po) oraz
+lista zajętych bloków ze źródłem `booking`, `google` lub `focus`. Dla każdego bloku:
+
+1. Blok wykluczony przez `excludeIds` (np. edytowane spotkanie) jest pomijany.
+2. **overlap**: sam kandydat nachodzi na blok.
+3. **buffer**: brak nakładania, ale kandydat poszerzony o swoje bufory nachodzi na blok, albo
+   kandydat nachodzi na rezerwację poszerzoną o jej bufory. Bufory mają tylko rezerwacje Slotly;
+   wydarzenia z Google nie mają buforów.
+
+Wynik jest posortowany według początku bloku. Konflikt `overlap` z inną rezerwacją blokuje zapis.
+Konflikt `buffer` lub z wydarzeniem Google przy ręcznym spotkaniu jest ostrzeżeniem, które
+organizator może świadomie zaakceptować.
+
+Ta sama funkcja działa w trzech miejscach: przy generowaniu terminów, w podglądzie na żywo
+w modalu spotkania i w transakcji zapisu (z danymi pobranymi wewnątrz transakcji). Ostatnią linią
+obrony jest constraint wykluczenia w PostgreSQL na zakresie `[start_at, end_at)`.
+
+## Generowanie terminów: `generateSlots`
+
+Plik: `lib/scheduling/slots.ts`. Wejście: reguły typu wydarzenia, dostępność (strefa
+harmonogramu, reguły tygodniowe w minutach dnia, wyjątki dat), zajęte bloki, zakres dat, „teraz”.
+
+1. **Granice czasu.**
+   - `najwcześniej = max(początek zakresu, teraz + minimalne wyprzedzenie)`;
+   - `najpóźniej = min(koniec zakresu, teraz + okno rezerwacji)`.
+2. **Dni lokalne.** Iterujemy po dniach kalendarzowych w strefie harmonogramu (nie co 24 h), więc
+   doba 23- lub 25-godzinna przy zmianie czasu jest obsłużona naturalnie.
+3. **Okna dnia.** Jeśli dzień obejmuje wyjątek, używamy jego zakresów albo pomijamy dzień, gdy
+   wyjątek oznacza niedostępność. W przeciwnym razie bierzemy reguły dla dnia tygodnia ISO (1–7).
+   Minuta 1440 oznacza północ następnego dnia.
+4. **Kandydaci.** W każdym oknie startujemy co `slotIntervalMinutes` (domyślnie co czas trwania,
+   minimum 5 min), dopóki `start + czas trwania` mieści się w oknie. Minuty dnia zamieniamy na
+   moment UTC przez `TZDate`:
+   - godzina, która nie istnieje (wiosenna zmiana czasu, np. 02:30 w Europe/Warsaw), jest
+     pomijana;
+   - godzina występująca dwa razy (jesienią) daje jeden termin dzięki deduplikacji po momencie
+     startu.
+5. **Filtry.**
+   - kandydat musi mieścić się między `najwcześniej` i `najpóźniej`;
+   - nie może mieć konfliktu (`findConflicts` z buforami typu wydarzenia);
+   - dzień, w którym liczba rezerwacji osiągnęła `maxBookingsPerDay`, jest pomijany w całości.
+6. Wynik jest posortowany rosnąco i grupowany po dacie w strefie uczestnika
+   (`groupSlotsByDate`), więc uczestnik z innej strefy widzi poprawne dni i godziny.
 
 ## Model dnia
 
