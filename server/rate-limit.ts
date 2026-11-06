@@ -15,6 +15,7 @@ export const rateLimitPolicies = {
   slugCheck: { limit: 60, windowSeconds: 60 },
   googleSync: { limit: 6, windowSeconds: 5 * 60 },
   smartApply: { limit: 20, windowSeconds: 5 * 60 },
+  accountSecurity: { limit: 10, windowSeconds: 15 * 60 },
 } satisfies Record<string, RateLimitPolicy>;
 
 export async function clientFingerprint(): Promise<string> {

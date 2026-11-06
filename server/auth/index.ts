@@ -3,6 +3,7 @@ import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { addDays } from "date-fns";
 import { and, eq, gt } from "drizzle-orm";
 import NextAuth, { CredentialsSignin, type NextAuthConfig } from "next-auth";
+import { headers } from "next/headers";
 import { after } from "next/server";
 import { type Adapter } from "next-auth/adapters";
 import Credentials from "next-auth/providers/credentials";
@@ -49,6 +50,14 @@ function buildAdapter(): Adapter {
         id_token: undefined,
       }),
   };
+}
+
+async function requestUserAgent(): Promise<string | null> {
+  try {
+    return (await headers()).get("user-agent")?.slice(0, 300) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function requestFingerprint(request: Request): string {
@@ -120,6 +129,7 @@ function config(): NextAuthConfig {
           await db.insert(sessions).values({
             sessionToken,
             userId: user.id,
+            userAgent: await requestUserAgent(),
             expires: addDays(new Date(), sessionMaxAgeDays),
           });
           token.sub = user.id;

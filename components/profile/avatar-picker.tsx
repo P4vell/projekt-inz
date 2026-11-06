@@ -29,15 +29,18 @@ export function AvatarPicker({
   currentUrl,
   error,
   label = "Dodaj zdjęcie",
+  removable = false,
 }: {
   name: string;
   currentUrl: string | null;
   error?: string;
   label?: string;
+  removable?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(currentUrl);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [removed, setRemoved] = useState(false);
 
   async function onChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -54,6 +57,7 @@ export function AvatarPicker({
       transfer.items.add(resized);
       event.target.files = transfer.files;
       setPreview(URL.createObjectURL(resized));
+      setRemoved(false);
     } catch {
       setLocalError("Nie udało się przetworzyć zdjęcia. Spróbuj innego pliku.");
       event.target.value = "";
@@ -65,9 +69,25 @@ export function AvatarPicker({
     <div className="mb-6 flex items-center gap-4">
       <Avatar name={name || "?"} src={preview} size="l" ring />
       <div className="grid gap-1">
-        <Button variant="secondary" size="s" onClick={() => inputRef.current?.click()}>
-          {preview ? "Zmień zdjęcie" : label}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="s" onClick={() => inputRef.current?.click()}>
+            {preview ? "Zmień zdjęcie" : label}
+          </Button>
+          {removable && preview && (
+            <Button
+              variant="ghost"
+              size="s"
+              onClick={() => {
+                if (inputRef.current) inputRef.current.value = "";
+                setPreview(null);
+                setRemoved(true);
+              }}
+            >
+              Usuń zdjęcie
+            </Button>
+          )}
+        </div>
+        {removed && <input type="hidden" name="removeAvatar" value="1" />}
         <input
           ref={inputRef}
           type="file"
