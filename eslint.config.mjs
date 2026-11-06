@@ -27,7 +27,6 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     "node_modules/**",
-    "figma-export/**",
     "server/db/migrations/**",
     "playwright-report/**",
     "test-results/**",
