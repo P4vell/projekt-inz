@@ -1,8 +1,8 @@
-export function AuthHeading({ title, description }: { title: string; description: string }) {
+export function AuthHeading({ title, description }: { title: string; description?: string }) {
   return (
     <div className="mb-6 text-center">
       <h1 className="mb-2 text-2xl font-bold">{title}</h1>
-      <p className="text-sm text-text-secondary">{description}</p>
+      {description && <p className="text-sm text-text-secondary">{description}</p>}
     </div>
   );
 }

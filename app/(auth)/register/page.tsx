@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Rejestracja" };
 export default function RegisterPage() {
   return (
     <>
-      <AuthHeading title="Utwórz konto" description="Zacznij planować spokojniej — bezpłatnie." />
+      <AuthHeading title="Utwórz konto" />
       <GoogleButton callbackUrl="/onboarding" available={isGoogleConfigured()} />
       <AuthDivider label="lub użyj adresu e-mail" />
       <RegisterForm />
