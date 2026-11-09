@@ -66,9 +66,8 @@ export async function registerAction(_previous: FormState, formData: FormData): 
   if (!parsed.success) {
     return withValues(fail(validationError, zodFieldErrors(parsed.error.issues)), values);
   }
-  if (!(await rateLimitByClient("register"))) return withValues(fail(rateLimitedError), values);
-
   try {
+    if (!(await rateLimitByClient("register"))) return withValues(fail(rateLimitedError), values);
     const created = await registerWithPassword(parsed.data);
     if (!created.ok) return withValues(created, values);
     await signIn("credentials", {

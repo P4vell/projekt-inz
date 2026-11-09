@@ -27,24 +27,29 @@ export async function clientFingerprint(): Promise<string> {
 
 export async function consumeRateLimit(key: string, policy: RateLimitPolicy): Promise<boolean> {
   const hashedKey = hashToken(key);
-  const rows = await db.execute<{ count: number }>(sql`
-    insert into rate_limits (key, window_start, count)
-    values (${hashedKey}, now(), 1)
-    on conflict (key) do update set
-      count = case
-        when rate_limits.window_start < now() - make_interval(secs => ${policy.windowSeconds})
-          then 1
-        else rate_limits.count + 1
-      end,
-      window_start = case
-        when rate_limits.window_start < now() - make_interval(secs => ${policy.windowSeconds})
-          then now()
-        else rate_limits.window_start
-      end
-    returning count
-  `);
-  const count = Number(rows.rows[0]?.count ?? 0);
-  return count <= policy.limit;
+  try {
+    const rows = await db.execute<{ count: number }>(sql`
+      insert into rate_limits (key, window_start, count)
+      values (${hashedKey}, now(), 1)
+      on conflict (key) do update set
+        count = case
+          when rate_limits.window_start < now() - make_interval(secs => ${policy.windowSeconds})
+            then 1
+          else rate_limits.count + 1
+        end,
+        window_start = case
+          when rate_limits.window_start < now() - make_interval(secs => ${policy.windowSeconds})
+            then now()
+          else rate_limits.window_start
+        end
+      returning count
+    `);
+    const count = Number(rows.rows[0]?.count ?? 0);
+    return count <= policy.limit;
+  } catch (error) {
+    console.error("[rate-limit] check failed:", error instanceof Error ? error.message : "unknown");
+    return true;
+  }
 }
 
 export async function rateLimitByClient(

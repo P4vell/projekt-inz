@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { type ReactNode } from "react";
 import { Brand } from "@/components/ui/brand";
 import { Icon, type IconName } from "@/components/ui/icon";
@@ -18,9 +17,7 @@ export function StatusPage({
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center bg-page px-4 py-8 text-text sm:py-12">
-      <Link href="/" aria-label="Slotly — strona główna" className="mb-auto">
-        <Brand />
-      </Link>
+      <Brand className="mb-auto" />
       <main className="my-12 flex max-w-130 flex-col items-center text-center">
         <div className="mb-6 grid size-16 place-items-center rounded-xl bg-primary-50 text-primary-600">
           <Icon name={icon} size={28} />
