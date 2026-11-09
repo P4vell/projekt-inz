@@ -79,16 +79,13 @@ Wymagania: Node.js 24 (`.nvmrc`), npm, konto w [Neon](https://neon.com/docs).
    npm ci --ignore-scripts
    ```
 
-2. Przygotuj bazę w Neon:
-   - utwórz projekt (region blisko regionu funkcji Vercel, np. `eu-central-1`) i bazę `slotly`;
-   - utwórz gałąź `test` z gałęzi głównej (Branches → New branch). Testy integracyjne czyszczą
-     wszystkie tabele, więc nigdy nie wskazuj nimi gałęzi z prawdziwymi danymi;
-   - w oknie **Connect** skopiuj adresy: z włączonym _Connection pooling_ (host z `-pooler`) dla
-     `DATABASE_URL` oraz bez puli dla `DATABASE_URL_UNPOOLED` i `TEST_DATABASE_URL` (gałąź `test`).
+2. Przygotuj bazę w Neon: utwórz projekt (np. region `eu-central-1`) i dodatkową gałąź `test`
+   (Branches → New branch). W oknie **Connect** skopiuj adres gałęzi głównej do `DATABASE_URL`, a
+   gałęzi `test` do `TEST_DATABASE_URL`. Testy czyszczą wszystkie tabele, więc `TEST_DATABASE_URL`
+   nigdy nie może wskazywać bazy z prawdziwymi danymi.
 
-   Adresy z Neon zawierają `sslmode=require`; Slotly zamienia go na `sslmode=verify-full`
-   (to samo zachowanie co dziś w `pg`, bez ostrzeżenia o zmianie w `pg` 9). Rozszerzenie
-   `btree_gist` jest dostępne w Neon i tworzy je pierwsza migracja.
+   W skopiowanych adresach zamień `sslmode=require` na `sslmode=verify-full`, inaczej sterownik
+   `pg` wypisuje ostrzeżenie bezpieczeństwa.
 
 3. Skonfiguruj zmienne środowiskowe:
 
@@ -100,9 +97,8 @@ Wymagania: Node.js 24 (`.nvmrc`), npm, konto w [Neon](https://neon.com/docs).
 
    | Zmienna                                | Opis                                                                                     |
    | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                         | Baza aplikacji, adres z pulą połączeń Neon (`-pooler`).                                  |
-   | `DATABASE_URL_UNPOOLED`                | Adres bezpośredni do migracji i `drizzle-kit` (domyślnie `DATABASE_URL`).                |
-   | `TEST_DATABASE_URL`                    | Gałąź `test` w Neon dla testów integracyjnych (jest czyszczona przy każdym teście).      |
+   | `DATABASE_URL`                         | Baza aplikacji (gałąź główna w Neon).                                                    |
+   | `TEST_DATABASE_URL`                    | Gałąź `test` w Neon; `npm test` sam ją migruje i czyści przed każdym testem.             |
    | `APP_URL`                              | Publiczny adres aplikacji, np. `http://localhost:3000`.                                  |
    | `AUTH_SECRET`                          | Min. 32 znaki: `openssl rand -base64 32`.                                                |
    | `TOKEN_ENCRYPTION_KEY`                 | 32 bajty w base64 (szyfrowanie tokenów OAuth): `openssl rand -base64 32`.                |
@@ -116,7 +112,6 @@ Wymagania: Node.js 24 (`.nvmrc`), npm, konto w [Neon](https://neon.com/docs).
 
    ```bash
    npm run db:migrate
-   npm run db:migrate:test
    npm run db:seed
    ```
 
@@ -151,19 +146,16 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
 
 ## Wdrożenie na Vercel
 
-1. Zaimportuj repozytorium w Vercel i podłącz bazę Neon: integracja Neon w Vercel (Storage) sama
-   ustawia `DATABASE_URL` (z pulą) i `DATABASE_URL_UNPOOLED`; można też wpisać je ręcznie.
-2. Ustaw pozostałe zmienne z tabeli powyżej (bez `TEST_DATABASE_URL`), w tym `APP_URL` na adres
-   produkcyjny. Pozostaw włączone Fluid compute (domyślne): klient bazy rejestruje pulę przez
-   `attachDatabasePool`, więc bezczynne połączenia są zamykane przed uśpieniem funkcji.
-3. Zastosuj migracje na bazie produkcyjnej przed pierwszym wdrożeniem i po każdej zmianie schematu:
+1. Zaimportuj repozytorium w Vercel i ustaw zmienne z tabeli powyżej (bez `TEST_DATABASE_URL`),
+   w tym `APP_URL` na adres produkcyjny.
+2. Zastosuj migracje na bazie produkcyjnej przed pierwszym wdrożeniem i po każdej zmianie schematu:
 
    ```bash
-   DATABASE_URL_UNPOOLED=<bezpośredni-url-produkcyjny> npm run db:migrate
+   DATABASE_URL=<produkcyjny-url> npm run db:migrate
    ```
 
-4. Dodaj produkcyjny redirect URI w Google Cloud.
-5. **Cron.** `vercel.json` definiuje zadanie `/api/cron/sync` co 10 minut. Vercel wysyła nagłówek
+3. Dodaj produkcyjny redirect URI w Google Cloud.
+4. **Cron.** `vercel.json` definiuje zadanie `/api/cron/sync` co 10 minut. Vercel wysyła nagłówek
    `Authorization: Bearer $CRON_SECRET`. Zadanie synchronizuje kalendarze, ponawia nieudane zapisy
    spotkań do Google i czyści wygasłe dane. Harmonogram co 10 minut wymaga planu Vercel Pro; na
    planie Hobby cron może działać raz dziennie (zmień `schedule`), a synchronizacja nadal odbywa się
@@ -180,7 +172,7 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
 | `npm run typecheck`       | `tsc --noEmit`.                                                        |
 | `npm test`                | Vitest: testy jednostkowe i integracyjne (wymaga `TEST_DATABASE_URL`). |
 | `npm run db:generate`     | Generowanie migracji z `server/db/schema.ts`.                          |
-| `npm run db:migrate`      | Migracje bazy aplikacji (`db:migrate:test` dla testowej).              |
+| `npm run db:migrate`      | Migracje bazy aplikacji (`drizzle-kit migrate`).                       |
 | `npm run db:seed`         | Dane demonstracyjne.                                                   |
 | `npm run db:studio`       | Drizzle Studio.                                                        |
 

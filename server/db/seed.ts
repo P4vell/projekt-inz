@@ -1,13 +1,10 @@
-import { existsSync } from "node:fs";
 import { TZDate } from "@date-fns/tz";
 import { addDays, startOfDay } from "date-fns";
 import { eq } from "drizzle-orm";
 import { hashPassword } from "@/server/auth/password";
 import { windowsForTimesOfDay } from "@/lib/scheduling/time-of-day";
-import { createDatabase } from "./client";
+import { db, pool } from "./client";
 import * as schema from "./schema";
-
-if (existsSync(".env")) process.loadEnvFile(".env");
 
 const demoEmail = "anna@slotly.dev";
 const demoPassword = "Slotly!2026demo";
@@ -35,10 +32,6 @@ function at(day: Date, hour: number, minute = 0): Date {
 }
 
 async function seed(): Promise<void> {
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) throw new Error("DATABASE_URL is required");
-  const { db, pool } = createDatabase(databaseUrl, 1);
-
   try {
     await db.delete(schema.users).where(eq(schema.users.email, demoEmail));
 

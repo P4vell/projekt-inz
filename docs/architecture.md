@@ -13,7 +13,7 @@
 | `server/services/` | Logika aplikacji: rezerwacje, dostępność, typy wydarzeń, inteligentne planowanie, pulpit, konto.                                                                                                 |
 | `server/google/`   | Klient Google Calendar na `fetch`: odświeżanie tokenów, ponawianie 429/5xx, freebusy z cache, zapis wydarzeń, synchronizacja.                                                                    |
 | `server/auth/`     | Auth.js (Google + e-mail/hasło), scrypt, pomocnicze funkcje sesji.                                                                                                                               |
-| `server/db/`       | Schemat Drizzle, migracje, klient (`pg` Pool + `attachDatabasePool`, Neon), seed.                                                                                                                |
+| `server/db/`       | Schemat Drizzle, migracje, klient (`pg` Pool, Neon), seed.                                                                                                                                       |
 | `server/email/`    | `EmailSender` (Resend lub konsola) i szablony wiadomości.                                                                                                                                        |
 | `proxy.ts`         | Ochrona tras `/app` i `/onboarding`, przekierowania dla zalogowanych.                                                                                                                            |
 

@@ -26,6 +26,7 @@ export default defineConfig({
         test: {
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
+          globalSetup: ["tests/support/migrate-test-db.ts"],
           setupFiles: ["tests/support/integration-setup.ts"],
         },
       },
