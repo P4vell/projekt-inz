@@ -13,8 +13,11 @@ harmonogramu**
 | Nr albumu               | -                                                                                      |
 | Rok akademicki          | 2026/2027                                                                              |
 | Repozytorium            | <https://github.com/P4vell/projekt-inz>                                                |
+| Figma                   | [Inteligentna aplikacja do rezerwacji][figma]                                          |
 | Wersja produkcyjna      | -                                                                                      |
 | Dokumentacja techniczna | [docs/architecture.md](docs/architecture.md), [docs/algorithms.md](docs/algorithms.md) |
+
+[figma]: https://www.figma.com/design/j9qpPA1Ymd4mhdb6r4aF75/Inteligentna-aplikacja-do-rezerwacji?node-id=0-1
 
 ## Spis treści
 
