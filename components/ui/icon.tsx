@@ -40,14 +40,12 @@ const paths = {
       <path d="m20 20-4-4" />
     </>
   ),
-  bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   chevron: <path d="m9 18 6-6-6-6" />,
   "chevron-left": <path d="m15 18-6-6 6-6" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
-  "arrow-left": <path d="M19 12H5m5 5-5-5 5-5" />,
   check: <path d="m5 12 4 4L19 6" />,
   video: (
     <>
@@ -152,12 +150,10 @@ export function Icon({
   name,
   size = 20,
   className,
-  label,
 }: {
   name: IconName;
   size?: number;
   className?: string;
-  label?: string;
 }) {
   return (
     <svg
@@ -170,9 +166,7 @@ export function Icon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden={label ? undefined : true}
-      role={label ? "img" : undefined}
-      aria-label={label}
+      aria-hidden
       focusable="false"
     >
       {paths[name]}

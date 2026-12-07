@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-export type TabLink = { href: string; label: string; active: boolean; count?: number };
+type TabLink = { href: string; label: string; active: boolean; count?: number };
 
 export function LinkTabs({
   tabs,

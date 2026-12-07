@@ -19,13 +19,7 @@ export async function currentUserId(): Promise<string | null> {
   return session?.user?.id ?? null;
 }
 
-export async function requireUserId(): Promise<string> {
-  const userId = await currentUserId();
-  if (!userId) redirect("/login");
-  return userId;
-}
-
-export type CurrentUser = {
+type CurrentUser = {
   id: string;
   name: string;
   email: string;

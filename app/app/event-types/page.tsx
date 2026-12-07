@@ -114,7 +114,6 @@ export default async function EventTypesPage({
                 eventType={{
                   id: eventType.id,
                   name: eventType.name,
-                  slug: eventType.slug,
                   durationMinutes: eventType.durationMinutes,
                   color: eventType.color,
                   locationKind: eventType.locationKind as LocationKind,

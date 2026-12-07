@@ -10,7 +10,7 @@ import { passwordCredentials, passwordResetTokens, sessions, users } from "@/ser
 import { sendEmailSafely } from "@/server/email/sender";
 import { passwordResetEmail } from "@/server/email/templates";
 
-export const resetTokenInvalid = "Link wygasł lub został już użyty. Poproś o nowy.";
+const resetTokenInvalid = "Link wygasł lub został już użyty. Poproś o nowy.";
 
 export async function requestPasswordReset(email: string): Promise<void> {
   const [user] = await db

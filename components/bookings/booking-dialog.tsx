@@ -49,13 +49,7 @@ const sourceLabels: Record<ConflictView["source"], string> = {
   focus: "Blok skupienia",
 };
 
-export function ConflictList({
-  conflicts,
-  timeZone,
-}: {
-  conflicts: ConflictView[];
-  timeZone: string;
-}) {
+function ConflictList({ conflicts, timeZone }: { conflicts: ConflictView[]; timeZone: string }) {
   return (
     <ul className="mt-1 grid gap-0.5">
       {conflicts.slice(0, 4).map((conflict) => (

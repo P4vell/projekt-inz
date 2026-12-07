@@ -20,9 +20,9 @@ import { notifyBookingCancelled } from "./booking/notify";
 import { hostForNotifications } from "./bookings";
 import { isSlugAvailable } from "./profile";
 
-export type SessionView = { device: string; createdAt: Date; current: boolean };
+type SessionView = { device: string; createdAt: Date; current: boolean };
 
-export type AccountOverview = {
+type AccountOverview = {
   email: string;
   createdAt: Date;
   hasPassword: boolean;
@@ -32,7 +32,7 @@ export type AccountOverview = {
 };
 
 const slugTaken = "Ten adres jest już zajęty";
-export const accountDeletedReason = "Organizator usunął konto w Slotly.";
+const accountDeletedReason = "Organizator usunął konto w Slotly.";
 
 export async function getAccountOverview(
   userId: string,

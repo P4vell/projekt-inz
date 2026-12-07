@@ -37,8 +37,3 @@ export function isUniqueViolation(error: unknown, constraint?: string): boolean 
 export function isExclusionViolation(error: unknown): boolean {
   return pgCode(error) === "23P01";
 }
-
-export function isSerializationFailure(error: unknown): boolean {
-  const code = pgCode(error);
-  return code === "40001" || code === "40P01";
-}

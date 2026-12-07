@@ -9,7 +9,6 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
-  tone = "danger",
   pending,
   onConfirm,
   onClose,
@@ -18,7 +17,6 @@ export function ConfirmDialog({
   title: string;
   children: ReactNode;
   confirmLabel: string;
-  tone?: "danger" | "primary";
   pending?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -33,7 +31,7 @@ export function ConfirmDialog({
           <Button variant="ghost" onClick={onClose} disabled={pending}>
             Anuluj
           </Button>
-          <Button variant={tone} onClick={onConfirm} loading={pending}>
+          <Button variant="danger" onClick={onConfirm} loading={pending}>
             {confirmLabel}
           </Button>
         </>

@@ -15,7 +15,6 @@ export function Dialog({
   variant = "modal",
   footer,
   children,
-  className,
 }: {
   open: boolean;
   onClose: () => void;
@@ -25,7 +24,6 @@ export function Dialog({
   variant?: "modal" | "drawer";
   footer?: ReactNode;
   children: ReactNode;
-  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -55,7 +53,6 @@ export function Dialog({
           "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-140 rounded-xl",
         variant === "drawer" &&
           "my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-120 rounded-none sm:rounded-l-xl",
-        className,
       )}
     >
       {open && (

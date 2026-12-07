@@ -21,7 +21,7 @@ export function isValidTimeZone(value: string): boolean {
   }
 }
 
-export function allTimeZones(): string[] {
+function allTimeZones(): string[] {
   const supported =
     typeof Intl.supportedValuesOf === "function"
       ? Intl.supportedValuesOf("timeZone")
@@ -29,7 +29,7 @@ export function allTimeZones(): string[] {
   return supported.includes("UTC") ? supported : ["UTC", ...supported];
 }
 
-export function timeZoneOffsetLabel(timeZone: string, at: Date = new Date()): string {
+function timeZoneOffsetLabel(timeZone: string, at: Date = new Date()): string {
   try {
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone,

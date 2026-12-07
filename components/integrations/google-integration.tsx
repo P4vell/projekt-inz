@@ -17,13 +17,12 @@ import {
   type IntegrationState,
 } from "@/server/actions/integrations";
 
-export type GoogleIntegrationData = {
+type GoogleIntegrationData = {
   googleAvailable: boolean;
   connection: {
     email: string;
     status: "connected" | "disconnected" | "error";
     lastSyncedLabel: string | null;
-    lastError: string | null;
   } | null;
   calendars: CalendarOption[];
 };

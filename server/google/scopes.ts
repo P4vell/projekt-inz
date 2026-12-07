@@ -1,5 +1,5 @@
-export const calendarEventsScope = "https://www.googleapis.com/auth/calendar.events";
-export const calendarReadonlyScope = "https://www.googleapis.com/auth/calendar.readonly";
+const calendarEventsScope = "https://www.googleapis.com/auth/calendar.events";
+const calendarReadonlyScope = "https://www.googleapis.com/auth/calendar.readonly";
 
 export const googleScopes = [
   "openid",

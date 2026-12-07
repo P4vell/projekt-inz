@@ -51,15 +51,6 @@ describe("findConflicts", () => {
     ).toBe("buffer");
   });
 
-  it("ignores excluded ids so a booking can be rescheduled onto overlapping time", () => {
-    const existing = booking("09:00", "10:00");
-    expect(
-      findConflicts({ start: at("09:30"), end: at("10:30") }, [existing], {
-        excludeIds: [existing.id ?? ""],
-      }),
-    ).toEqual([]);
-  });
-
   it("sorts conflicts chronologically and exposes a boolean helper", () => {
     const busy = [booking("11:00", "12:00"), booking("09:00", "10:00")];
     const conflicts = findConflicts({ start: at("08:00"), end: at("13:00") }, busy);

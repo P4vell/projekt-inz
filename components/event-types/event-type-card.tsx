@@ -17,10 +17,9 @@ import {
   toggleEventTypeAction,
 } from "@/server/actions/event-types";
 
-export type EventTypeCardData = {
+type EventTypeCardData = {
   id: string;
   name: string;
-  slug: string;
   durationMinutes: number;
   color: string;
   locationKind: LocationKind;

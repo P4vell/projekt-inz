@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 
-export type CalendarDay = {
+type CalendarDay = {
   date: string;
   dayNumber: string;
   label: string;
@@ -145,7 +145,7 @@ export function MonthCalendar({
   );
 }
 
-export type SlotOption = { value: string; label: string; recommended: boolean };
+type SlotOption = { value: string; label: string; recommended: boolean };
 
 function slotCountLabel(count: number): string {
   if (count === 1) return "1 dostępny termin";

@@ -23,9 +23,8 @@ i 11:00–12:00) nie kolidują.
 Plik: `lib/scheduling/conflicts.ts`. Wejście to kandydat (przedział z buforami przed i po) oraz
 lista zajętych bloków ze źródłem `booking`, `google` lub `focus`. Dla każdego bloku:
 
-1. Blok wykluczony przez `excludeIds` (np. edytowane spotkanie) jest pomijany.
-2. **overlap**: sam kandydat nachodzi na blok.
-3. **buffer**: brak nakładania, ale kandydat poszerzony o swoje bufory nachodzi na blok, albo
+1. **overlap**: sam kandydat nachodzi na blok.
+2. **buffer**: brak nakładania, ale kandydat poszerzony o swoje bufory nachodzi na blok, albo
    kandydat nachodzi na rezerwację poszerzoną o jej bufory. Bufory mają tylko rezerwacje Slotly;
    wydarzenia z Google nie mają buforów.
 

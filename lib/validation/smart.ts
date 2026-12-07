@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { timeOfDayWindows, type TimeOfDay } from "@/lib/scheduling/time-of-day";
 
-export const windowWeights = [0, 0.5, 1] as const;
 export const bufferOptions = [0, 5, 10, 15, 30, 45, 60] as const;
 export const focusLengthOptions = [60, 90, 120, 180, 240] as const;
 

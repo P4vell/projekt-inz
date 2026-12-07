@@ -32,14 +32,14 @@ const calendarApi = "https://www.googleapis.com/calendar/v3";
 const initialLookbackMs = 30 * dayMs;
 const maxPages = 25;
 
-export class SyncTokenExpiredError extends Error {
+class SyncTokenExpiredError extends Error {
   constructor() {
     super("Sync token expired");
     this.name = "SyncTokenExpiredError";
   }
 }
 
-export type ParsedExternalEvent = {
+type ParsedExternalEvent = {
   googleEventId: string;
   cancelled: boolean;
   summary: string | null;
@@ -204,7 +204,7 @@ async function syncCalendarEvents(
   });
 }
 
-export type ConnectionSyncResult =
+type ConnectionSyncResult =
   | { ok: true; calendars: number; events: number }
   | { ok: false; reason: "auth_revoked" | "failed" };
 

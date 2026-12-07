@@ -9,7 +9,7 @@ import { retryFailedBookingSyncs, syncGoogleConnection } from "@/server/google/s
 const syncIntervalMs = 10 * 60_000;
 const connectionsPerRun = 20;
 
-export type MaintenanceReport = {
+type MaintenanceReport = {
   connections: { synced: number; failed: number };
   bookingsResynced: number;
 };

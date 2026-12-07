@@ -29,7 +29,7 @@ import { verifyAgainstDummy, verifyPassword } from "./password";
 
 const sessionMaxAgeDays = 30;
 
-export class RateLimitedSignin extends CredentialsSignin {
+class RateLimitedSignin extends CredentialsSignin {
   override code = "rate_limited";
 }
 

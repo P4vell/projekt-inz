@@ -2,7 +2,7 @@ import { type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
 
-export const inputClasses =
+const inputClasses =
   "h-10 w-full min-w-0 rounded-md border border-border-strong bg-surface px-3 text-base text-text placeholder:text-text-muted disabled:bg-subtle disabled:text-text-muted aria-invalid:border-error";
 
 export function Field({

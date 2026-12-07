@@ -26,7 +26,7 @@ export function emptyDraft(
   };
 }
 
-export function nextFullHour(): Date {
+function nextFullHour(): Date {
   const date = new Date();
   date.setMinutes(0, 0, 0);
   date.setHours(date.getHours() + 1);

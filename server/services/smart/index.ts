@@ -31,7 +31,7 @@ export type WeekChoice = "current" | "next";
 
 export type Recommendation = typeof recommendations.$inferSelect;
 
-export type SmartOverview = {
+type SmartOverview = {
   weekStart: string;
   dates: string[];
   timeZone: string;
@@ -41,7 +41,7 @@ export type SmartOverview = {
   canCreateFocusBlocks: boolean;
 };
 
-export type ApplyOutcome = {
+type ApplyOutcome = {
   message: string;
   link?: string;
   rescheduled?: { bookingId: string; tokens: BookingTokenPair };
@@ -56,12 +56,12 @@ async function profileTimeZone(userId: string): Promise<string> {
   return row?.timeZone ?? "Europe/Warsaw";
 }
 
-export function weekStartFor(now: Date, timeZone: string, choice: WeekChoice): string {
+function weekStartFor(now: Date, timeZone: string, choice: WeekChoice): string {
   const current = startOfIsoWeek(isoDateInZone(now, timeZone));
   return choice === "next" ? addDaysToIsoDate(current, 7) : current;
 }
 
-export async function loadRecommendationInput(
+async function loadRecommendationInput(
   userId: string,
   weekStart: string,
   now: Date,

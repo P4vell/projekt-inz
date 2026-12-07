@@ -9,7 +9,7 @@ import { describedBy, Field, Input, Select, Textarea } from "@/components/ui/fie
 import { useToast } from "@/components/ui/toast";
 import { saveProfileSettingsAction, type SettingsState } from "@/server/actions/settings";
 
-export type ProfileFormValues = {
+type ProfileFormValues = {
   name: string;
   slug: string;
   bio: string;

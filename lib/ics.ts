@@ -1,15 +1,13 @@
-export type IcsEvent = {
+type IcsEvent = {
   uid: string;
   start: Date;
   end: Date;
   summary: string;
   description?: string;
   location?: string;
-  url?: string;
   organizer?: { name: string; email: string };
   attendee?: { name: string; email: string };
   sequence?: number;
-  status?: "CONFIRMED" | "TENTATIVE" | "CANCELLED";
   method?: "PUBLISH" | "REQUEST" | "CANCEL";
   now?: Date;
 };
@@ -56,7 +54,7 @@ function fold(line: string): string {
 
 export function buildIcs(event: IcsEvent): string {
   const method = event.method ?? "PUBLISH";
-  const status = event.status ?? (method === "CANCEL" ? "CANCELLED" : "CONFIRMED");
+  const status = method === "CANCEL" ? "CANCELLED" : "CONFIRMED";
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -71,7 +69,6 @@ export function buildIcs(event: IcsEvent): string {
     `SUMMARY:${escapeText(event.summary)}`,
     ...(event.description ? [`DESCRIPTION:${escapeText(event.description)}`] : []),
     ...(event.location ? [`LOCATION:${escapeText(event.location)}`] : []),
-    ...(event.url ? [`URL:${event.url}`] : []),
     ...(event.organizer
       ? [`ORGANIZER;CN=${escapeParam(event.organizer.name)}:mailto:${event.organizer.email}`]
       : []),

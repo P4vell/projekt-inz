@@ -21,7 +21,7 @@ export const cancelReasonSchema = z
   .optional()
   .default("");
 
-export type QuestionForValidation = {
+type QuestionForValidation = {
   id: string;
   label: string;
   kind: "text" | "textarea" | "select";

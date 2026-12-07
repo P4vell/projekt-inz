@@ -20,20 +20,7 @@ import { lockHost, type Booking, type NotificationHost } from "./booking/public"
 import { issueBookingTokens, revokeBookingTokens, type BookingTokenPair } from "./booking/tokens";
 import { planningContext, scheduleAvailability } from "./smart/planning";
 
-export const bookingsPageSize = 20;
-
-export type HostBookingListItem = {
-  id: string;
-  title: string;
-  startAt: Date;
-  endAt: Date;
-  status: Booking["status"];
-  inviteeName: string;
-  inviteeEmail: string;
-  locationKind: Booking["locationKind"];
-  eventTypeName: string | null;
-  eventTypeColor: string | null;
-};
+const bookingsPageSize = 20;
 
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (match) => `\\${match}`);
@@ -332,8 +319,8 @@ async function suggestFreeSlots(
   ).sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
-export type ManualBookingFailure = Failure & { conflicts?: ConflictView[]; suggestions?: string[] };
-export type ManualBookingSuccess = {
+type ManualBookingFailure = Failure & { conflicts?: ConflictView[]; suggestions?: string[] };
+type ManualBookingSuccess = {
   ok: true;
   data: { booking: Booking; tokens: BookingTokenPair | null; timeChanged: boolean };
 };

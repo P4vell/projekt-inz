@@ -22,11 +22,11 @@ export type NotificationHost = { name: string; email: string; timeZone: string }
 
 export const slotTakenMessage =
   "Termin został właśnie zajęty. Wybierz jeden z proponowanych terminów.";
-export const slotUnavailableMessage = "Ten termin nie jest dostępny. Wybierz inny termin.";
-export const linkInvalidMessage = "Ten link wygasł lub został już wykorzystany.";
+const slotUnavailableMessage = "Ten termin nie jest dostępny. Wybierz inny termin.";
+const linkInvalidMessage = "Ten link wygasł lub został już wykorzystany.";
 
-export type BookingFailure = Failure & { alternatives?: string[] };
-export type BookingSuccess = {
+type BookingFailure = Failure & { alternatives?: string[] };
+type BookingSuccess = {
   ok: true;
   data: { booking: Booking; tokens: BookingTokenPair; host: NotificationHost };
 };
@@ -64,7 +64,7 @@ export async function findManageableBooking(
   return found.booking.startAt > now ? found : null;
 }
 
-export type BookingSummary = {
+type BookingSummary = {
   purpose: "reschedule" | "cancel";
   booking: Booking;
   host: { name: string; slug: string | null; avatarUrl: string | null };
@@ -218,7 +218,7 @@ export async function createPublicBooking(
 }
 
 export async function rescheduleByToken(
-  input: { token: string; start: Date; timeZone?: string; reason?: string },
+  input: { token: string; start: Date; timeZone?: string },
   now: Date = new Date(),
 ): Promise<BookingSuccess | BookingFailure> {
   const found = await findBookingByToken(input.token);

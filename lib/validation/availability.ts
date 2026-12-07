@@ -7,14 +7,14 @@ export const timeZoneSchema = z
   .min(1, "Wybierz strefę czasową")
   .refine(isValidTimeZone, "Nieznana strefa czasowa");
 
-export const minuteRangeSchema = z
+const minuteRangeSchema = z
   .object({
     start: z.number().int().min(0).max(1439),
     end: z.number().int().min(1).max(1440),
   })
   .refine((range) => range.end > range.start, "Koniec musi być później niż początek");
 
-export const weeklyRuleSchema = z
+const weeklyRuleSchema = z
   .object({ weekday: z.number().int().min(1).max(7) })
   .and(minuteRangeSchema);
 
@@ -44,7 +44,7 @@ export const scheduleNameSchema = z
   .min(2, "Nazwa musi mieć co najmniej 2 znaki")
   .max(60, "Maksymalnie 60 znaków");
 
-export const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Nieprawidłowa data");
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Nieprawidłowa data");
 
 export const overrideSchema = z
   .object({

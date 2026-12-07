@@ -8,7 +8,7 @@ import { googleRequest } from "./http";
 
 const calendarApi = "https://www.googleapis.com/calendar/v3";
 
-export const focusBlockTitle = "Czas skupienia";
+const focusBlockTitle = "Czas skupienia";
 
 export async function canCreateFocusBlocks(userId: string): Promise<boolean> {
   const connection = await findActiveGoogleConnection(userId);

@@ -8,22 +8,15 @@ export function EmptyState({
   description,
   action,
   tone = "primary",
-  className,
 }: {
   icon: IconName;
   title: string;
   description?: ReactNode;
   action?: ReactNode;
   tone?: "primary" | "smart";
-  className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center px-6 py-12 text-center sm:px-12",
-        className,
-      )}
-    >
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center sm:px-12">
       <div
         className={cn(
           "mb-5 grid size-16 place-items-center rounded-xl",

@@ -10,9 +10,9 @@ import {
   type MinuteRange,
 } from "@/server/db/schema";
 
-export type Schedule = typeof availabilitySchedules.$inferSelect;
+type Schedule = typeof availabilitySchedules.$inferSelect;
 export type Rule = typeof availabilityRules.$inferSelect;
-export type Override = typeof availabilityOverrides.$inferSelect;
+type Override = typeof availabilityOverrides.$inferSelect;
 export type WeeklyRuleInput = { weekday: number; start: number; end: number };
 export type ScheduleWithDetails = Schedule & { rules: Rule[]; overrides: Override[] };
 

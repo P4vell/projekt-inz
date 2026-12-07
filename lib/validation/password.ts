@@ -7,7 +7,7 @@ export const passwordRules = [
   { id: "digit", label: "Cyfra", test: (value: string) => /\d/.test(value) },
 ] as const;
 
-export type PasswordStrength = { score: 0 | 1 | 2 | 3 | 4; label: string; satisfied: string[] };
+type PasswordStrength = { score: 0 | 1 | 2 | 3 | 4; label: string; satisfied: string[] };
 
 export function passwordStrength(value: string): PasswordStrength {
   const satisfied = passwordRules.filter((rule) => rule.test(value)).map((rule) => rule.id);

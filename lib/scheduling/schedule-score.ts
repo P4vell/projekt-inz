@@ -16,7 +16,7 @@ import {
   totalDuration,
 } from "./intervals";
 import { formatMinutes, meetingsCount, ofWeekday, onWeekday } from "./labels";
-import { scoreLabels, smartConfig, type ScheduleFactor, type ScheduleWeights } from "./weights";
+import { scoreLabels, smartConfig, type ScheduleFactor } from "./weights";
 
 export type WeekInput = PlanningContext & { dates: readonly string[] };
 
@@ -25,9 +25,7 @@ export type DaySummary = {
   weekday: number;
   working: boolean;
   meetings: number;
-  meetingMinutes: number;
   focusMinutes: number;
-  protectedFocus: boolean;
   bufferViolations: number;
   meetingPairs: number;
   fragmentedMinutes: number;
@@ -35,7 +33,7 @@ export type DaySummary = {
   values: Record<ScheduleFactor, number>;
 };
 
-export type ScoreBreakdown = {
+type ScoreBreakdown = {
   factor: ScheduleFactor;
   label: string;
   value: number;
@@ -50,7 +48,7 @@ export type ScheduleScore = {
   insight: string | null;
 };
 
-export type HeatmapCell = { minutes: number; level: number };
+type HeatmapCell = { minutes: number; level: number };
 export type Heatmap = {
   buckets: Array<{ startHour: number; label: string }>;
   rows: Array<{ date: string; weekday: number; cells: HeatmapCell[] }>;
@@ -119,9 +117,7 @@ function summarizeDay(day: DayModel, context: PlanningContext): DaySummary {
     weekday: day.weekday,
     working,
     meetings: meetings.length,
-    meetingMinutes: totalDuration(day.meetings) / minuteMs,
     focusMinutes: focusTotal,
-    protectedFocus,
     bufferViolations,
     meetingPairs: gaps.length,
     fragmentedMinutes,
@@ -144,7 +140,6 @@ function headlineFor(score: number): string {
 
 export function scheduleScoreFromDays(
   days: DaySummary[],
-  weights: ScheduleWeights = smartConfig.schedule.weights,
   assume: Partial<Record<ScheduleFactor, number>> = {},
 ): ScheduleScore {
   const relevant = days.filter((day) => day.working || day.meetings > 0);
@@ -159,6 +154,7 @@ export function scheduleScoreFromDays(
       average(relevant.filter((day) => day.meetings > 1).map((day) => day.values.fragmentation)),
     overload: assume.overload ?? average(relevant.map((day) => day.values.overload)),
   };
+  const { weights } = smartConfig.schedule;
   const totalWeight = factorOrder.reduce((sum, factor) => sum + weights[factor], 0) || 1;
   const score = Math.round(
     (100 * factorOrder.reduce((sum, factor) => sum + weights[factor] * values[factor], 0)) /
@@ -211,11 +207,8 @@ export function summarizeWeek(week: WeekInput): DaySummary[] {
   return week.dates.map((date) => summarizeDay(buildDay(date, week), week));
 }
 
-export function scoreSchedule(
-  week: WeekInput,
-  options: { weights?: ScheduleWeights; assume?: Partial<Record<ScheduleFactor, number>> } = {},
-): ScheduleScore {
-  return scheduleScoreFromDays(summarizeWeek(week), options.weights, options.assume);
+export function scoreSchedule(week: WeekInput): ScheduleScore {
+  return scheduleScoreFromDays(summarizeWeek(week));
 }
 
 export function meetingHeatmap(week: WeekInput): Heatmap {

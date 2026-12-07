@@ -43,7 +43,7 @@ export type ManualBookingState =
   | (Failure & { conflicts?: ConflictView[]; suggestions?: string[] })
   | null;
 
-export type ConflictCheckResult = Result<{ conflicts: ConflictView[]; suggestions: string[] }>;
+type ConflictCheckResult = Result<{ conflicts: ConflictView[]; suggestions: string[] }>;
 
 const idSchema = z.uuid();
 

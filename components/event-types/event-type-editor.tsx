@@ -31,7 +31,7 @@ import { slugify } from "@/lib/validation/slug";
 import { saveEventTypeAction, type EventTypeFormState } from "@/server/actions/event-types";
 import { QuestionsBuilder, type QuestionDraft } from "./questions-builder";
 
-export type EventTypeDraft = {
+type EventTypeDraft = {
   name: string;
   slug: string;
   description: string;
@@ -72,7 +72,6 @@ function NumberField({
   suffix,
   placeholder,
   error,
-  hint,
 }: {
   id: string;
   label: string;
@@ -83,10 +82,9 @@ function NumberField({
   suffix?: string;
   placeholder?: string;
   error?: string;
-  hint?: string;
 }) {
   return (
-    <Field id={id} label={label} error={error} hint={hint} className="mb-0">
+    <Field id={id} label={label} error={error} className="mb-0">
       <div className="flex items-center gap-2">
         <Input
           id={id}
@@ -100,7 +98,7 @@ function NumberField({
             onChange(event.target.value === "" ? null : Math.round(Number(event.target.value)))
           }
           invalid={Boolean(error)}
-          aria-describedby={describedBy(id, error, hint)}
+          aria-describedby={describedBy(id, error)}
           className="w-28"
         />
         {suffix && <span className="text-xs text-text-muted">{suffix}</span>}

@@ -11,8 +11,8 @@ import {
   eventTypes,
 } from "@/server/db/schema";
 
-export type EventType = typeof eventTypes.$inferSelect;
-export type EventTypeQuestion = typeof eventTypeQuestions.$inferSelect;
+type EventType = typeof eventTypes.$inferSelect;
+type EventTypeQuestion = typeof eventTypeQuestions.$inferSelect;
 export type EventTypeWithQuestions = EventType & { questions: EventTypeQuestion[] };
 
 const slugTakenMessage = "Masz już typ wydarzenia z tym adresem";

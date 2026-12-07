@@ -143,7 +143,6 @@ export function bookingRescheduledEmail(details: BookingEmailDetails): EmailMess
       `Spotkanie „${details.title}” z ${details.hostName} ma nowy termin.`,
       `Nowy termin: ${details.whenLabel}`,
       `Miejsce: ${details.locationLabel}`,
-      ...(details.reason ? [`Powód: ${details.reason}`] : []),
     ],
     inviteeActions(details),
     withIcs(details),

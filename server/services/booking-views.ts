@@ -11,7 +11,7 @@ import { listEventTypes } from "./event-types";
 
 type Details = NonNullable<Awaited<ReturnType<typeof getHostBookingDetails>>>;
 
-export function bookingDraft(details: Details, timeZone: string): BookingDraft {
+function bookingDraft(details: Details, timeZone: string): BookingDraft {
   const { booking } = details;
   return {
     id: booking.id,

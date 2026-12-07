@@ -21,7 +21,7 @@ import { type BookingTokenPair } from "./tokens";
 type Booking = typeof bookings.$inferSelect;
 type Host = { name: string; email: string; timeZone: string };
 
-export function whenLabel(booking: Pick<Booking, "startAt" | "endAt">, timeZone: string): string {
+function whenLabel(booking: Pick<Booking, "startAt" | "endAt">, timeZone: string): string {
   return `${formatDateLong(booking.startAt, timeZone)}, ${formatTimeRange(booking.startAt, booking.endAt, timeZone)} (${timeZoneAbbreviation(timeZone, booking.startAt)})`;
 }
 
@@ -35,7 +35,7 @@ export function locationLabel(
   return booking.locationValue ? `${label}: ${booking.locationValue}` : label;
 }
 
-export function manageUrls(tokens: BookingTokenPair): { manageUrl: string; cancelUrl: string } {
+function manageUrls(tokens: BookingTokenPair): { manageUrl: string; cancelUrl: string } {
   const appUrl = env().APP_URL;
   return {
     manageUrl: `${appUrl}/booking/${tokens.reschedule}`,
@@ -46,7 +46,7 @@ export function manageUrls(tokens: BookingTokenPair): { manageUrl: string; cance
 export function bookingIcs(
   booking: Booking,
   host: Host,
-  options: { method?: "PUBLISH" | "REQUEST" | "CANCEL"; sequence?: number } = {},
+  options: { method?: "PUBLISH" | "REQUEST" | "CANCEL" } = {},
 ): string {
   return buildIcs({
     uid: `${booking.id}@slotly`,
@@ -58,7 +58,7 @@ export function bookingIcs(
     organizer: { name: host.name, email: host.email },
     attendee: { name: booking.inviteeName, email: booking.inviteeEmail },
     method: options.method ?? "REQUEST",
-    sequence: options.sequence ?? Math.floor(booking.updatedAt.getTime() / 1000),
+    sequence: Math.floor(booking.updatedAt.getTime() / 1000),
   });
 }
 
@@ -115,7 +115,7 @@ export async function notifyBookingRescheduled(
   booking: Booking,
   host: Host,
   tokens: BookingTokenPair,
-  options: { notifyHost: boolean; reason?: string | null },
+  options: { notifyHost: boolean },
 ) {
   await Promise.all([
     sendEmailSafely(
@@ -123,13 +123,10 @@ export async function notifyBookingRescheduled(
         inviteeDetails(booking, host, {
           ...manageUrls(tokens),
           ics: bookingIcs(booking, host),
-          reason: options.reason,
         }),
       ),
     ),
-    options.notifyHost
-      ? notifyHost("rescheduled", booking, host, options.reason)
-      : Promise.resolve(),
+    options.notifyHost ? notifyHost("rescheduled", booking, host) : Promise.resolve(),
   ]);
 }
 

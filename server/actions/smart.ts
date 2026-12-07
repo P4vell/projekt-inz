@@ -22,7 +22,7 @@ import { hostForNotifications } from "@/server/services/bookings";
 import { savePreferences } from "@/server/services/preferences";
 import { applyRecommendation, dismissRecommendation } from "@/server/services/smart";
 
-export type ApplyRecommendationResult = Result<{ message: string; link?: string }>;
+type ApplyRecommendationResult = Result<{ message: string; link?: string }>;
 export type SmartPreferencesState = Result<null> | null;
 
 const idSchema = z.uuid();

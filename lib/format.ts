@@ -39,10 +39,6 @@ function parseIsoDate(value: string): Date {
   return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, 12));
 }
 
-export function formatIsoDate(value: string): string {
-  return format(inZone(parseIsoDate(value), "UTC"), "EEE, d MMM yyyy", { locale: pl });
-}
-
 export function formatRelativeDateTime(
   date: Date,
   timeZone: string,

@@ -2,11 +2,11 @@
 
 import { type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Button, type ButtonSize, type ButtonVariant } from "./button";
+import { Button } from "./button";
 import { Icon } from "./icon";
 import { useToast } from "./toast";
 
-export function useCopy() {
+function useCopy() {
   const toast = useToast();
   return async (value: string, successMessage = "Skopiowano do schowka") => {
     try {
@@ -21,27 +21,15 @@ export function useCopy() {
 export function CopyButton({
   value,
   children,
-  variant = "secondary",
-  size = "s",
   successMessage,
-  className,
 }: {
   value: string;
   children: ReactNode;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
   successMessage?: string;
-  className?: string;
 }) {
   const copy = useCopy();
   return (
-    <Button
-      variant={variant}
-      size={size}
-      icon="copy"
-      className={className}
-      onClick={() => copy(value, successMessage)}
-    >
+    <Button variant="secondary" size="s" icon="copy" onClick={() => copy(value, successMessage)}>
       {children}
     </Button>
   );

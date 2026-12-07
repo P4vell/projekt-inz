@@ -72,10 +72,7 @@ export async function storeGoogleTokens(input: {
   return connection;
 }
 
-export async function markConnectionDisconnected(
-  connectionId: string,
-  reason: string,
-): Promise<void> {
+async function markConnectionDisconnected(connectionId: string, reason: string): Promise<void> {
   await db
     .update(calendarConnections)
     .set({

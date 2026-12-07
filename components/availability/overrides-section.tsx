@@ -19,7 +19,7 @@ import {
   type AvailabilityFormState,
 } from "@/server/actions/availability";
 
-export type OverrideView = {
+type OverrideView = {
   id: string;
   startDate: string;
   endDate: string;

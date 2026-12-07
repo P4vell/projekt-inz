@@ -17,19 +17,16 @@ export function Badge({
   tone = "muted",
   icon,
   children,
-  className,
 }: {
   tone?: BadgeTone;
   icon?: IconName;
   children: ReactNode;
-  className?: string;
 }) {
   return (
     <span
       className={cn(
         "inline-flex w-max items-center gap-1 rounded-full px-2 py-1 text-2xs leading-none font-semibold",
         toneClasses[tone],
-        className,
       )}
     >
       {icon && <Icon name={icon} size={13} />}

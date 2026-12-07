@@ -33,7 +33,6 @@ export default async function IntegrationsPage() {
                 lastSyncedLabel: connection.lastSyncedAt
                   ? formatTimeAgo(connection.lastSyncedAt, user.profile.timeZone)
                   : null,
-                lastError: connection.lastError,
               }
             : null
         }

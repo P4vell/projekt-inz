@@ -34,7 +34,7 @@ export const hoursStepSchema = z
     }
   });
 
-export const timeOfDaySchema = z.enum(["morning", "afternoon", "evening"]);
+const timeOfDaySchema = z.enum(["morning", "afternoon", "evening"]);
 
 export const preferencesStepSchema = z.object({
   timesOfDay: z.array(timeOfDaySchema).min(1, "Wybierz co najmniej jedną porę dnia"),

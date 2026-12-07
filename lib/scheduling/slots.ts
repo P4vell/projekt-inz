@@ -13,9 +13,9 @@ export type SlotRules = {
   maxBookingsPerDay: number | null;
 };
 
-export type WeeklyAvailability = { weekday: number; startMinute: number; endMinute: number };
+type WeeklyAvailability = { weekday: number; startMinute: number; endMinute: number };
 
-export type AvailabilityOverride = {
+type AvailabilityOverride = {
   startDate: string;
   endDate: string;
   isUnavailable: boolean;
@@ -106,7 +106,6 @@ export function generateSlots(input: {
   limitBookings?: readonly Interval[];
   range: { from: Date; to: Date };
   now: Date;
-  excludeIds?: readonly string[];
 }): Slot[] {
   const { rules, availability, busy, range, now } = input;
   const timeZone = availability.timeZone;
@@ -155,7 +154,7 @@ export function generateSlots(input: {
             bufferBefore: rules.bufferBeforeMinutes,
             bufferAfter: rules.bufferAfterMinutes,
           };
-          if (hasConflict(candidate, busy, { excludeIds: input.excludeIds })) continue;
+          if (hasConflict(candidate, busy)) continue;
           seen.add(start);
           slots.push({ start: new Date(start), end: new Date(end) });
         }

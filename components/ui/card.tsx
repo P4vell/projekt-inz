@@ -14,21 +14,19 @@ export function SectionHeading({
   title,
   description,
   action,
-  as: Heading = "h2",
   id,
 }: {
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
-  as?: "h2" | "h3";
   id?: string;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <Heading id={id} className="text-md font-semibold">
+        <h2 id={id} className="text-md font-semibold">
           {title}
-        </Heading>
+        </h2>
         {description && <p className="mt-0.5 text-2xs text-text-muted">{description}</p>}
       </div>
       {action}

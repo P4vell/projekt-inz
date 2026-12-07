@@ -8,20 +8,14 @@ export function Switch({
   defaultChecked = false,
   onCheckedChange,
   name,
-  label,
   labelledBy,
-  disabled,
-  id,
   tone = "primary",
 }: {
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   name?: string;
-  label?: string;
   labelledBy?: string;
-  disabled?: boolean;
-  id?: string;
   tone?: "primary" | "smart";
 }) {
   const [internal, setInternal] = useState(defaultChecked);
@@ -36,16 +30,13 @@ export function Switch({
   return (
     <>
       <button
-        id={id}
         type="button"
         role="switch"
         aria-checked={isOn}
-        aria-label={label}
         aria-labelledby={labelledBy}
-        disabled={disabled}
         onClick={toggle}
         className={cn(
-          "inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors disabled:opacity-50",
+          "inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors",
           isOn ? (tone === "smart" ? "bg-teal-600" : "bg-primary-600") : "bg-slate-300",
         )}
       >

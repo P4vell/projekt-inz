@@ -450,7 +450,7 @@ export const bookingTokens = pgTable(
   (table) => [index("booking_tokens_booking_id_idx").on(table.bookingId)],
 );
 
-export type PreferredWindow = { start: number; end: number; weight: number };
+type PreferredWindow = { start: number; end: number; weight: number };
 
 export const schedulingPreferences = pgTable("scheduling_preferences", {
   userId: text("user_id")

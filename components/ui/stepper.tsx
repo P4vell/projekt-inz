@@ -9,8 +9,6 @@ export function Stepper({
   defaultValue,
   min,
   max,
-  step = 1,
-  suffix,
   onValueChange,
 }: {
   name: string;
@@ -18,8 +16,6 @@ export function Stepper({
   defaultValue: number;
   min: number;
   max: number;
-  step?: number;
-  suffix?: string;
   onValueChange?: (value: number) => void;
 }) {
   const [value, setValue] = useState(defaultValue);
@@ -35,7 +31,7 @@ export function Stepper({
       <button
         type="button"
         aria-label={`Zmniejsz: ${label}`}
-        onClick={() => update(value - step)}
+        onClick={() => update(value - 1)}
         disabled={value <= min}
         className="grid size-8 place-items-center rounded-sm border border-border bg-surface disabled:opacity-40"
       >
@@ -46,12 +42,11 @@ export function Stepper({
         className="min-w-8 text-center text-base font-semibold tabular-nums"
       >
         {value}
-        {suffix && <span className="ml-0.5 text-xs font-normal text-text-muted">{suffix}</span>}
       </output>
       <button
         type="button"
         aria-label={`Zwiększ: ${label}`}
-        onClick={() => update(value + step)}
+        onClick={() => update(value + 1)}
         disabled={value >= max}
         className="grid size-8 place-items-center rounded-sm border border-border bg-surface disabled:opacity-40"
       >

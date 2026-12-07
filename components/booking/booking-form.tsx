@@ -10,7 +10,7 @@ import { formatDateTime } from "@/lib/format";
 import { createBookingAction, type BookingFormState } from "@/server/actions/booking";
 import { StepLabel } from "./public-shell";
 
-export type BookingQuestion = {
+type BookingQuestion = {
   id: string;
   label: string;
   kind: "text" | "textarea" | "select";

@@ -5,33 +5,20 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./icon";
 
-export type MenuItem =
+type MenuItem =
   | {
       key: string;
       label: string;
       icon?: IconName;
       tone?: "danger";
       onSelect: () => void;
-      disabled?: boolean;
     }
   | { key: string; label: string; icon?: IconName; tone?: "danger"; href: string };
 
 const itemClasses =
-  "flex min-h-10 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm outline-none hover:bg-subtle focus-visible:bg-subtle disabled:opacity-50";
+  "flex min-h-10 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm outline-none hover:bg-subtle focus-visible:bg-subtle";
 
-export function Menu({
-  label,
-  items,
-  icon = "more",
-  align = "end",
-  className,
-}: {
-  label: string;
-  items: MenuItem[];
-  icon?: IconName;
-  align?: "start" | "end";
-  className?: string;
-}) {
+export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,7 +27,7 @@ export function Menu({
 
   useEffect(() => {
     if (!open) return;
-    menuRef.current?.querySelector<HTMLElement>("[role=menuitem]:not([disabled])")?.focus();
+    menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
     function onPointerDown(event: PointerEvent) {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
     }
@@ -55,7 +42,7 @@ export function Menu({
 
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const elements = Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>("[role=menuitem]:not([disabled])") ?? [],
+      menuRef.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [],
     );
     const index = elements.indexOf(document.activeElement as HTMLElement);
     if (event.key === "Escape") {
@@ -79,7 +66,7 @@ export function Menu({
   }
 
   return (
-    <div ref={containerRef} className={cn("relative", className)}>
+    <div ref={containerRef} className="relative">
       <button
         ref={buttonRef}
         type="button"
@@ -91,7 +78,7 @@ export function Menu({
         onClick={() => setOpen((value) => !value)}
         className="grid size-10 place-items-center rounded-md text-text-secondary hover:bg-subtle hover:text-text"
       >
-        <Icon name={icon} />
+        <Icon name="more" />
       </button>
       {open && (
         <div
@@ -100,10 +87,7 @@ export function Menu({
           role="menu"
           aria-label={label}
           onKeyDown={onKeyDown}
-          className={cn(
-            "absolute top-full z-40 mt-1 w-56 rounded-lg border border-border bg-surface p-1 shadow-lg",
-            align === "end" ? "right-0" : "left-0",
-          )}
+          className="absolute top-full right-0 z-40 mt-1 w-56 rounded-lg border border-border bg-surface p-1 shadow-lg"
         >
           {items.map((item) =>
             "href" in item ? (
@@ -125,7 +109,6 @@ export function Menu({
                 key={item.key}
                 type="button"
                 role="menuitem"
-                disabled={item.disabled}
                 onClick={() => {
                   close();
                   item.onSelect();

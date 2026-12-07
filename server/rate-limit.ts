@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { db } from "@/server/db/client";
 import { hashToken } from "@/server/crypto";
 
-export type RateLimitPolicy = { limit: number; windowSeconds: number };
+type RateLimitPolicy = { limit: number; windowSeconds: number };
 
 export const rateLimitPolicies = {
   login: { limit: 10, windowSeconds: 15 * 60 },
@@ -18,7 +18,7 @@ export const rateLimitPolicies = {
   accountSecurity: { limit: 10, windowSeconds: 15 * 60 },
 } satisfies Record<string, RateLimitPolicy>;
 
-export async function clientFingerprint(): Promise<string> {
+async function clientFingerprint(): Promise<string> {
   const headerList = await headers();
   const forwarded = headerList.get("x-forwarded-for")?.split(",")[0]?.trim();
   const ip = forwarded || headerList.get("x-real-ip") || "unknown";

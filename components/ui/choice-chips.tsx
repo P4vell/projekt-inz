@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-export type Choice = { value: string; label: string };
+type Choice = { value: string; label: string };
 
 export function ChoiceChips({
   name,
@@ -12,7 +12,6 @@ export function ChoiceChips({
   multiple,
   defaultValues,
   values,
-  className,
 }: {
   name: string;
   legend: string;
@@ -23,10 +22,9 @@ export function ChoiceChips({
   multiple?: boolean;
   defaultValues?: string[];
   values?: string[];
-  className?: string;
 }) {
   return (
-    <fieldset className={cn("flex flex-wrap gap-1", className)}>
+    <fieldset className="flex flex-wrap gap-1">
       <legend className="sr-only">{legend}</legend>
       {choices.map((choice) => {
         const controlled = multiple ? values !== undefined : value !== undefined;

@@ -13,6 +13,3 @@ next-env.d.ts
 *.log
 .DS_Store
 .cache/
-/.figma/design-context/
-/.plugins/
-/.opencode-skills/

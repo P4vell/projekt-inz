@@ -9,7 +9,7 @@ export type EmailMessage = {
   attachments?: Array<{ filename: string; content: string; contentType: string }>;
 };
 
-export interface EmailSender {
+interface EmailSender {
   send(message: EmailMessage): Promise<void>;
 }
 
@@ -18,7 +18,7 @@ function maskEmail(email: string): string {
   return `${local.slice(0, 1)}***@${domain}`;
 }
 
-export class ConsoleEmailSender implements EmailSender {
+class ConsoleEmailSender implements EmailSender {
   async send(message: EmailMessage): Promise<void> {
     const links = message.text.match(/https?:\/\/\S+/g) ?? [];
     console.warn(
@@ -27,7 +27,7 @@ export class ConsoleEmailSender implements EmailSender {
   }
 }
 
-export class ResendEmailSender implements EmailSender {
+class ResendEmailSender implements EmailSender {
   constructor(
     private readonly apiKey: string,
     private readonly from: string,
@@ -63,7 +63,7 @@ export class ResendEmailSender implements EmailSender {
 
 let sender: EmailSender | undefined;
 
-export function emailSender(): EmailSender {
+function emailSender(): EmailSender {
   if (sender) return sender;
   const { RESEND_API_KEY, EMAIL_FROM } = env();
   sender = RESEND_API_KEY

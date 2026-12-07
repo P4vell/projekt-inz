@@ -1,7 +1,7 @@
 import "server-only";
 import { fail, ok, type Result } from "@/lib/result";
 
-export const maxAvatarBytes = 256 * 1024;
+const maxAvatarBytes = 256 * 1024;
 
 const signatures: Array<{ mimeType: string; matches: (bytes: Buffer) => boolean }> = [
   {

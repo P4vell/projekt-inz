@@ -5,9 +5,9 @@ import { db, type Executor } from "@/server/db/client";
 import { schedulingPreferences } from "@/server/db/schema";
 
 export type SchedulingPreferences = typeof schedulingPreferences.$inferSelect;
-export type PreferencesInput = Omit<SchedulingPreferences, "userId" | "updatedAt">;
+type PreferencesInput = Omit<SchedulingPreferences, "userId" | "updatedAt">;
 
-export const defaultPreferences: PreferencesInput = {
+const defaultPreferences: PreferencesInput = {
   preferredWindows: windowsForTimesOfDay(["morning", "afternoon"]),
   maxMeetingsPerDay: 5,
   minBufferMinutes: 15,

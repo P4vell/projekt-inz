@@ -2,18 +2,11 @@ import { type ReactNode } from "react";
 import { Brand } from "@/components/ui/brand";
 import { cn } from "@/lib/cn";
 
-export function PublicShell({
-  children,
-  headerAction,
-}: {
-  children: ReactNode;
-  headerAction?: ReactNode;
-}) {
+export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-page text-text">
-      <header className="flex h-16 items-center justify-between border-b border-border bg-surface px-4 sm:h-18 sm:px-[max(24px,calc((100vw-1200px)/2))]">
+      <header className="flex h-16 items-center border-b border-border bg-surface px-4 sm:h-18 sm:px-[max(24px,calc((100vw-1200px)/2))]">
         <Brand />
-        {headerAction}
       </header>
       <main id="main" className="pb-6">
         {children}

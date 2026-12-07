@@ -5,7 +5,7 @@ import { eventTypeQuestions, eventTypes, profiles, users } from "@/server/db/sch
 import { scheduleForEventType, type ScheduleWithDetails } from "@/server/services/availability";
 import { type EventTypeWithQuestions } from "@/server/services/event-types";
 
-export type PublicHost = {
+type PublicHost = {
   id: string;
   name: string;
   email: string;

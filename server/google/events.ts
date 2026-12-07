@@ -43,7 +43,7 @@ function meetUrlOf(event: GoogleEvent): string | null {
   );
 }
 
-export function googleEventBody(booking: Booking, options: { withConference: boolean }) {
+function googleEventBody(booking: Booking, options: { withConference: boolean }) {
   const location =
     booking.locationKind === "google_meet"
       ? undefined
@@ -148,7 +148,7 @@ function syncErrorMessage(error: unknown): string {
   return error instanceof Error ? error.name : "unknown";
 }
 
-export type BookingSyncResult = "synced" | "skipped" | "failed";
+type BookingSyncResult = "synced" | "skipped" | "failed";
 
 export async function syncBookingToGoogle(bookingId: string): Promise<BookingSyncResult> {
   const [booking] = await db.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);

@@ -13,7 +13,7 @@ import { rankSlots } from "./scoring";
 import { generateSlots, localDateKey } from "./slots";
 import { smartConfig } from "./weights";
 
-export type RecommendationKind =
+type RecommendationKind =
   "focus_block" | "add_buffer" | "limit_day" | "reschedule_meeting" | "adjust_availability";
 
 export type MeetingMeta = {
@@ -28,14 +28,14 @@ export type MeetingMeta = {
   bufferAfter: number;
 };
 
-export type EventTypeMeta = {
+type EventTypeMeta = {
   id: string;
   bufferAfterMinutes: number;
   maxBookingsPerDay: number | null;
   isActive: boolean;
 };
 
-export type RecommendationPayload =
+type RecommendationPayload =
   | { type: "focus_block"; date: string; start: string; end: string }
   | { type: "add_buffer"; eventTypeIds: string[]; bufferMinutes: number }
   | { type: "limit_day"; eventTypeIds: string[]; maxPerDay: number; date: string }
@@ -157,7 +157,7 @@ function bufferDraft(
   if (ids.size === 0) return null;
   const [worstDate, count] = [...perDay.entries()].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
   const worst = days.find((day) => day.date === worstDate);
-  const after = scheduleScoreFromDays(days, undefined, { buffers: 1 }).score;
+  const after = scheduleScoreFromDays(days, { buffers: 1 }).score;
   const sortedIds = [...ids].sort();
   return {
     kind: "add_buffer",
@@ -189,7 +189,7 @@ function limitDraft(
     .map((eventType) => eventType.id)
     .sort();
   if (ids.length === 0) return null;
-  const after = scheduleScoreFromDays(days, undefined, { overload: 1 }).score;
+  const after = scheduleScoreFromDays(days, { overload: 1 }).score;
   return {
     kind: "limit_day",
     fingerprint: `${input.weekStart}:limit:${max}`,

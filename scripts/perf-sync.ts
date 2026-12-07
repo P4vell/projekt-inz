@@ -57,10 +57,6 @@ const { generateSlots } = await import("@/lib/scheduling/slots");
 const { eventTypeSchema } = await import("@/lib/validation/event-type");
 const { createTestUser, resetDatabase } = await import("@/tests/support/db");
 
-// ---------------------------------------------------------------------------
-// Symulowane Google Calendar API
-// ---------------------------------------------------------------------------
-
 type FakeEvent = {
   id: string;
   summary: string;
@@ -141,10 +137,6 @@ setGoogleTransport({
   sleep: async () => {},
 });
 
-// ---------------------------------------------------------------------------
-// Pomocnicze
-// ---------------------------------------------------------------------------
-
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -214,10 +206,6 @@ async function setupHost() {
   return { host, connection };
 }
 
-// ---------------------------------------------------------------------------
-// Scenariusze
-// ---------------------------------------------------------------------------
-
 type Row = Record<string, string | number>;
 const results: Record<string, Row[]> = { full: [], incremental: [], freebusy: [], slots: [] };
 
@@ -263,7 +251,6 @@ for (const size of options.sizes) {
   });
 }
 
-// Freebusy i generowanie terminów: kalendarz z największą liczbą wydarzeń.
 {
   const size = Math.max(...options.sizes);
   const { host, connection } = await setupHost();
@@ -352,10 +339,6 @@ for (const size of options.sizes) {
 
 await resetDatabase();
 await pool.end();
-
-// ---------------------------------------------------------------------------
-// Raport (Markdown, gotowy do wklejenia)
-// ---------------------------------------------------------------------------
 
 function table(rows: Row[]): string {
   if (rows.length === 0) return "";

@@ -15,18 +15,10 @@ export function BrandMark({ size = "m" }: { size?: "s" | "m" }) {
   );
 }
 
-export function Brand({
-  href = "/",
-  hideLabel,
-  className,
-}: {
-  href?: string;
-  hideLabel?: boolean;
-  className?: string;
-}) {
+export function Brand({ className }: { className?: string }) {
   return (
     <Link
-      href={href}
+      href="/"
       className={cn(
         "flex items-center gap-3 text-lg font-bold tracking-[-0.02em] text-text",
         className,
@@ -34,7 +26,7 @@ export function Brand({
       aria-label="Slotly — strona główna"
     >
       <BrandMark />
-      {!hideLabel && <span>Slotly</span>}
+      <span>Slotly</span>
     </Link>
   );
 }

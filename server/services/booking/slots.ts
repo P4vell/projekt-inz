@@ -13,7 +13,7 @@ import { planningContext, scheduleAvailability } from "@/server/services/smart/p
 import { bookingBusyBlocks, externalBusyBlocks } from "./busy";
 import { type BookingContext } from "./context";
 
-export type SlotQuery = {
+type SlotQuery = {
   range: { from: Date; to: Date };
   now: Date;
   excludeBookingId?: string;
@@ -89,7 +89,7 @@ export async function slotScoringContext(
   return { ...planning, now, ...extra };
 }
 
-export type SlotCheck = "available" | "taken" | "unavailable";
+type SlotCheck = "available" | "taken" | "unavailable";
 
 export async function checkSlot(
   context: BookingContext,

@@ -4,7 +4,7 @@ export const minuteMs = 60_000;
 export const hourMs = 60 * minuteMs;
 export const dayMs = 24 * hourMs;
 
-export function isEmpty(interval: Interval): boolean {
+function isEmpty(interval: Interval): boolean {
   return interval.end <= interval.start;
 }
 
@@ -85,8 +85,4 @@ export function totalDuration(intervals: readonly Interval[]): number {
     (sum, interval) => sum + interval.end - interval.start,
     0,
   );
-}
-
-export function toInterval(range: { start: Date; end: Date }): Interval {
-  return { start: range.start.getTime(), end: range.end.getTime() };
 }

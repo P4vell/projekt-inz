@@ -18,7 +18,7 @@ import {
 } from "./connection";
 import { GoogleAuthRevokedError, googleRequest } from "./http";
 
-export const freebusyTtlMs = 2 * 60_000;
+const freebusyTtlMs = 2 * 60_000;
 const maxRangeMs = 95 * dayMs;
 const calendarApi = "https://www.googleapis.com/calendar/v3";
 
@@ -29,7 +29,7 @@ type FreeBusyResponse = {
   >;
 };
 
-export function cacheWindow(range: Interval): Interval {
+function cacheWindow(range: Interval): Interval {
   const start = Math.floor(range.start / hourMs) * hourMs;
   const end = Math.ceil(range.end / dayMs) * dayMs;
   return { start, end: Math.min(end, start + maxRangeMs) };

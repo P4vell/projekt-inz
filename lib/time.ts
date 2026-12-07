@@ -1,4 +1,4 @@
-export const minutesPerDay = 24 * 60;
+const minutesPerDay = 24 * 60;
 
 export function minutesToTime(minutes: number): string {
   const clamped = Math.max(0, Math.min(minutesPerDay, Math.round(minutes)));
@@ -24,7 +24,7 @@ export function formatDuration(totalMinutes: number): string {
   return `${hours} h ${minutes} min`;
 }
 
-export const weekdayNames = [
+const weekdayNames = [
   "Poniedziałek",
   "Wtorek",
   "Środa",
@@ -34,12 +34,6 @@ export const weekdayNames = [
   "Niedziela",
 ] as const;
 
-export const weekdayShortNames = ["Pon.", "Wt.", "Śr.", "Czw.", "Pt.", "Sob.", "Niedz."] as const;
-
 export function weekdayName(isoWeekday: number): string {
   return weekdayNames[isoWeekday - 1] ?? "";
-}
-
-export function weekdayShortName(isoWeekday: number): string {
-  return weekdayShortNames[isoWeekday - 1] ?? "";
 }

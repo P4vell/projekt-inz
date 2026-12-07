@@ -30,7 +30,7 @@ const envSchema = z
     "AUTH_GOOGLE_ID i AUTH_GOOGLE_SECRET muszą być ustawione razem",
   );
 
-export type Env = z.infer<typeof envSchema>;
+type Env = z.infer<typeof envSchema>;
 
 let cached: Env | undefined;
 

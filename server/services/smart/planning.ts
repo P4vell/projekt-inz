@@ -25,7 +25,7 @@ export function scheduleAvailability(
   };
 }
 
-export function smartPreferences(preferences: SchedulingPreferences): SmartPreferences {
+function smartPreferences(preferences: SchedulingPreferences): SmartPreferences {
   return {
     preferredWindows: preferences.preferredWindows,
     maxMeetingsPerDay: preferences.maxMeetingsPerDay,

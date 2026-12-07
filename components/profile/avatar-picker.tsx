@@ -28,13 +28,11 @@ export function AvatarPicker({
   name,
   currentUrl,
   error,
-  label = "Dodaj zdjęcie",
   removable = false,
 }: {
   name: string;
   currentUrl: string | null;
   error?: string;
-  label?: string;
   removable?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -71,7 +69,7 @@ export function AvatarPicker({
       <div className="grid gap-1">
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="s" onClick={() => inputRef.current?.click()}>
-            {preview ? "Zmień zdjęcie" : label}
+            {preview ? "Zmień zdjęcie" : "Dodaj zdjęcie"}
           </Button>
           {removable && preview && (
             <Button

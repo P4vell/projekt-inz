@@ -11,18 +11,17 @@ import {
 import { formatMinutes, onWeekday, weekdayName } from "./labels";
 import { localDateKey, type Slot } from "./slots";
 import { timeOfDayLabels, timesOfDayFromWindows } from "./time-of-day";
-import { smartConfig, type SlotFactor, type SlotWeights } from "./weights";
+import { smartConfig, type SlotFactor } from "./weights";
 
 export type ScoringContext = PlanningContext & {
   now: Date;
   reference?: Date;
   mode?: "future" | "around";
-  weights?: SlotWeights;
 };
 
-export type ScoreReason = { text: string; positive: boolean };
+type ScoreReason = { text: string; positive: boolean };
 
-export type SlotScore = {
+type SlotScore = {
   score: number;
   factors: Record<SlotFactor, number>;
   reasons: ScoreReason[];
@@ -236,11 +235,10 @@ function proximityFactor(slot: Interval, context: ScoringContext): Evaluation {
     : { value };
 }
 
-export function createSlotScorer(context: ScoringContext): (slot: Slot) => SlotScore {
+function createSlotScorer(context: ScoringContext): (slot: Slot) => SlotScore {
   const days = new Map<string, DayModel>();
   const weights =
-    context.weights ??
-    (context.mode === "around" ? smartConfig.slot.alternativeWeights : smartConfig.slot.weights);
+    context.mode === "around" ? smartConfig.slot.alternativeWeights : smartConfig.slot.weights;
   const totalWeight = Object.values(weights).reduce((sum, weight) => sum + weight, 0) || 1;
 
   return (slot) => {

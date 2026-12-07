@@ -13,7 +13,7 @@ import { googleBusyBlocks } from "@/server/google/freebusy";
 
 const bufferMargin = 2 * hourMs;
 
-export type BookingBusyBlock = BusyBlock & { eventTypeId: string | null };
+type BookingBusyBlock = BusyBlock & { eventTypeId: string | null };
 
 export async function bookingBusyBlocks(
   executor: Executor,

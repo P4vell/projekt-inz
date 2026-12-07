@@ -5,9 +5,9 @@ import { timeToMinutes } from "@/lib/time";
 import { emailSchema, nameSchema } from "./auth";
 import { locationIssue } from "./event-type";
 
-export const isoDateSchema = z.string().refine(isIsoDate, "Podaj poprawną datę");
+const isoDateSchema = z.string().refine(isIsoDate, "Podaj poprawną datę");
 
-export const timeOfDaySchema = z.string().transform((value, context) => {
+const timeOfDaySchema = z.string().transform((value, context) => {
   const minutes = timeToMinutes(value);
   if (minutes === null || minutes >= 24 * 60) {
     context.addIssue({ code: "custom", message: "Podaj godzinę w formacie GG:MM" });
@@ -16,7 +16,7 @@ export const timeOfDaySchema = z.string().transform((value, context) => {
   return minutes;
 });
 
-export const durationSchema = z
+const durationSchema = z
   .number()
   .int()
   .min(5, "Minimalny czas to 5 minut")
@@ -66,7 +66,7 @@ export type ConflictView = {
   end: string;
 };
 
-export const bookingTabs = ["upcoming", "pending", "past", "cancelled"] as const;
+const bookingTabs = ["upcoming", "pending", "past", "cancelled"] as const;
 export type BookingTab = (typeof bookingTabs)[number];
 
 export const bookingListQuerySchema = z.object({

@@ -16,7 +16,7 @@ export function locationIssue(kind: LocationKind, value: string): string | null 
 const optionalInt = (min: number, max: number, message: string) =>
   z.number().int().min(min, message).max(max, message).nullable();
 
-export const questionSchema = z
+const questionSchema = z
   .object({
     id: z.uuid().optional(),
     label: z.string().trim().min(1, "Podaj treść pytania").max(120, "Maksymalnie 120 znaków"),

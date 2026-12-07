@@ -9,7 +9,7 @@ import { availableSlotsWithBusy, slotScoringContext } from "./slots";
 
 const maxLookaheadDays = 90;
 
-export type BookingPageDay = {
+type BookingPageDay = {
   date: string;
   dayNumber: string;
   inMonth: boolean;
@@ -17,7 +17,7 @@ export type BookingPageDay = {
   slots: Slot[];
 };
 
-export type BookingPageData = {
+type BookingPageData = {
   month: string;
   weeks: BookingPageDay[][];
   selectedDate: string | null;

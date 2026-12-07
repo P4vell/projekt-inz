@@ -40,7 +40,6 @@ export async function revokeBookingTokens(executor: Executor, bookingId: string)
 }
 
 export type TokenBooking = {
-  tokenId: string;
   purpose: "reschedule" | "cancel";
   booking: typeof bookings.$inferSelect;
 };
@@ -52,7 +51,7 @@ export async function findBookingByToken(
 ): Promise<TokenBooking | null> {
   if (token.length < 20 || token.length > 200) return null;
   const query = executor
-    .select({ tokenId: bookingTokens.id, purpose: bookingTokens.purpose, booking: bookings })
+    .select({ purpose: bookingTokens.purpose, booking: bookings })
     .from(bookingTokens)
     .innerJoin(bookings, eq(bookings.id, bookingTokens.bookingId))
     .where(

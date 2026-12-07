@@ -36,7 +36,7 @@ export async function afterBookingRescheduled(
   bookingId: string,
   host: NotificationHost,
   tokens: BookingTokenPair,
-  options: { notifyHost: boolean; reason?: string | null },
+  options: { notifyHost: boolean },
 ): Promise<void> {
   const booking = await syncAndReload(bookingId);
   if (booking) await notifyBookingRescheduled(booking, host, tokens, options);

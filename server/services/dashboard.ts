@@ -13,7 +13,7 @@ import { planningContext, scheduleAvailability } from "./smart/planning";
 
 export type DashboardBooking = typeof bookings.$inferSelect & { eventTypeName: string | null };
 
-export type DashboardData = {
+type DashboardData = {
   today: string;
   weekStart: string;
   weekDates: string[];
@@ -27,7 +27,6 @@ export type DashboardData = {
   todayBookings: DashboardBooking[];
   upcoming: DashboardBooking[];
   bestSlots: RankedSlot[];
-  bestSlotMinutes: number;
   connection: {
     status: (typeof calendarConnections.$inferSelect)["status"];
     lastSyncedAt: Date | null;
@@ -68,7 +67,7 @@ async function bestSlots(userId: string, timeZone: string, now: Date) {
   ]);
   const availability = scheduleAvailability(schedule);
   const durationMinutes = firstType[0]?.duration ?? 30;
-  if (!availability) return { slots: [], durationMinutes };
+  if (!availability) return [];
   const range = { start: now.getTime(), end: now.getTime() + 7 * dayMs };
   const search = { start: range.start - dayMs, end: range.end + dayMs };
   const [bookingBusy, external] = await Promise.all([
@@ -92,7 +91,7 @@ async function bestSlots(userId: string, timeZone: string, now: Date) {
     now,
   });
   const planning = await planningContext({ hostId: userId, timeZone, availability, busy });
-  return { slots: rankSlots(slots, { ...planning, now }, { count: 4 }), durationMinutes };
+  return rankSlots(slots, { ...planning, now }, { count: 4 });
 }
 
 export async function getDashboard(
@@ -165,8 +164,7 @@ export async function getDashboard(
     },
     todayBookings: flatten(todayRows),
     upcoming: flatten(upcomingRows),
-    bestSlots: best.slots,
-    bestSlotMinutes: best.durationMinutes,
+    bestSlots: best,
     connection: connectionRows[0] ?? null,
   };
 }

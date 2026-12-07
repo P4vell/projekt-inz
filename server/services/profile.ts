@@ -6,7 +6,7 @@ import { db } from "@/server/db/client";
 import { isUniqueViolation } from "@/server/db/errors";
 import { profiles, users } from "@/server/db/schema";
 
-export type Profile = typeof profiles.$inferSelect;
+type Profile = typeof profiles.$inferSelect;
 
 const slugTaken = "Ten adres jest już zajęty";
 

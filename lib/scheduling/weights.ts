@@ -1,8 +1,8 @@
 export type SlotFactor = "preference" | "buffer" | "grouping" | "load" | "focus" | "proximity";
 export type ScheduleFactor = "focus" | "buffers" | "fragmentation" | "overload";
 
-export type SlotWeights = Readonly<Record<SlotFactor, number>>;
-export type ScheduleWeights = Readonly<Record<ScheduleFactor, number>>;
+type SlotWeights = Readonly<Record<SlotFactor, number>>;
+type ScheduleWeights = Readonly<Record<ScheduleFactor, number>>;
 
 export const smartConfig = {
   slot: {
