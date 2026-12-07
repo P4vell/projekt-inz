@@ -1,6 +1,6 @@
 import { type Metadata } from "next";
 import Link from "next/link";
-import { BookingDrawer, statusMeta } from "@/components/bookings/booking-drawer";
+import { BookingDrawer } from "@/components/bookings/booking-drawer";
 import { NewBookingButton } from "@/components/bookings/new-booking-button";
 import { Avatar, toneForName } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Segmented } from "@/components/ui/segmented";
 import { LinkTabs } from "@/components/ui/tabs";
+import { statusMeta } from "@/lib/booking-status";
 import { formatRelativeDateTime } from "@/lib/format";
 import { bookingListQuerySchema, type BookingTab } from "@/lib/validation/manual-booking";
 import { requireOnboardedUser } from "@/server/auth/session";

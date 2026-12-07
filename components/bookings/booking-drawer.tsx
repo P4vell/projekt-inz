@@ -3,20 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Avatar, toneForName } from "@/components/ui/avatar";
-import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, Textarea } from "@/components/ui/field";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
+import { statusMeta, type BookingStatus } from "@/lib/booking-status";
 import {
   approveBookingAction,
   cancelHostBookingAction,
   declineBookingAction,
 } from "@/server/actions/bookings";
 import { BookingDialog, type BookingDraft, type EventTypeOption } from "./booking-dialog";
-
-export type BookingStatus = "confirmed" | "pending" | "cancelled" | "declined";
 
 export type BookingDetailsView = {
   id: string;
@@ -38,13 +37,6 @@ export type BookingDetailsView = {
   createdByHost: boolean;
   isPast: boolean;
   draft: BookingDraft;
-};
-
-export const statusMeta: Record<BookingStatus, { label: string; tone: BadgeTone }> = {
-  confirmed: { label: "Potwierdzone", tone: "success" },
-  pending: { label: "Oczekujące", tone: "pending" },
-  cancelled: { label: "Anulowane", tone: "muted" },
-  declined: { label: "Odrzucone", tone: "error" },
 };
 
 function DetailRow({ icon, children }: { icon: IconName; children: React.ReactNode }) {

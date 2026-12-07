@@ -25,7 +25,7 @@ type GoogleEvent = {
 const calendarApi = "https://www.googleapis.com/calendar/v3";
 
 export function googleEventIdFor(bookingId: string): string {
-  return `slotly${bookingId.replaceAll("-", "").toLowerCase()}`;
+  return `slot${bookingId.replaceAll("-", "").toLowerCase()}`;
 }
 
 function eventsUrl(calendarId: string, eventId?: string, query?: Record<string, string>): string {

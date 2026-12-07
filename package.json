@@ -15,12 +15,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:all": "vitest run",
+    "test:watch": "vitest --project unit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "node --env-file-if-exists=.env --import tsx --conditions=react-server server/db/seed.ts"
+    "db:seed": "node --env-file-if-exists=.env --import tsx --conditions=react-server server/db/seed.ts",
+    "perf:sync": "node --env-file-if-exists=.env --import tsx --conditions=react-server scripts/perf-sync.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "1.11.3",

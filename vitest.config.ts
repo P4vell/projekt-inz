@@ -12,6 +12,24 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts", "server/**/*.test.ts"],
+    server: { deps: { inline: ["next-auth"] } },
+    projects: [
+      {
+        extends: true,
+        test: { name: "unit", include: ["lib/**/*.test.ts", "server/**/*.test.ts"] },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          include: ["tests/integration/**/*.test.ts"],
+          fileParallelism: false,
+          testTimeout: 20000,
+          hookTimeout: 30000,
+          globalSetup: ["tests/support/migrate-test-db.ts"],
+          setupFiles: ["tests/support/integration-setup.ts"],
+        },
+      },
+    ],
   },
 });
