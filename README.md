@@ -438,19 +438,61 @@ mierzy na bazie `TEST_DATABASE_URL` pełną i przyrostową synchronizację kalen
 i bez oraz generowanie terminów na 30 dni. Google Calendar API jest symulowane z zadanym opóźnieniem
 sieci na zapytanie, więc wyniki są powtarzalne. Skrypt wypisuje tabele w Markdown.
 
-Przykładowe wyniki (mediana z 5 powtórzeń, opóźnienie Google 80 ms na zapytanie, PostgreSQL
-lokalnie w pamięci; na Neon czasy operacji bazodanowych będą wyższe):
+**Środowisko pomiaru:** baza PostgreSQL w Neon (gałąź `test`), aplikacja uruchomiona lokalnie
+(Node.js 25), więc każde zapytanie SQL przechodzi przez internet do Neon. Symulowane opóźnienie
+Google API: 80 ms na zapytanie. Wartości to mediany z 5 powtórzeń. Kalendarz testowy: 4 spotkania
+dziennie, wydarzenia od 30 dni wstecz.
 
-| Pomiar                                               | Wynik                                                               |
-| ---------------------------------------------------- | ------------------------------------------------------------------- |
-| Pełna synchronizacja: 100 / 1000 / 2500 wydarzeń     | 190 / 506 / 1045 ms (2 / 5 / 11 zapytań do Google)                  |
-| Synchronizacja przyrostowa (10 zmian)                | ok. 185 ms, 2 zapytania; przy 2500 wydarzeń 5,7× szybciej niż pełna |
-| Freebusy bez cache / z cache                         | 91 ms (1 zapytanie) / 3 ms (0 zapytań)                              |
-| Generowanie terminów na 30 dni (120 zajętych bloków) | algorytm 8 ms, pełna ścieżka z bazą 15 ms                           |
+### Pełna synchronizacja kalendarza
 
-Wnioski: koszt synchronizacji wyznacza głównie liczba zapytań do Google (strony po 250 wydarzeń),
-a nie zapis do bazy; synchronizacja przyrostowa ma stały koszt niezależny od wielkości kalendarza;
-cache freebusy eliminuje zapytania do Google przy kolejnych wyświetleniach strony rezerwacji.
+| Wydarzeń w kalendarzu | Zapisanych w bazie | Zapytań do Google | Czas (mediana) | Na wydarzenie |
+| --------------------: | -----------------: | ----------------: | -------------: | ------------: |
+|                   100 |                100 |                 2 |         653 ms |        6,5 ms |
+|                   500 |                500 |                 3 |         841 ms |        1,7 ms |
+|                  1000 |               1000 |                 5 |        1144 ms |        1,1 ms |
+|                  2500 |               2500 |                11 |        2095 ms |        0,8 ms |
+
+### Synchronizacja przyrostowa (`syncToken`, 10 zmienionych wydarzeń)
+
+| Wydarzeń w kalendarzu | Zapytań do Google | Czas (mediana) | Przyspieszenie względem pełnej |
+| --------------------: | ----------------: | -------------: | -----------------------------: |
+|                   100 |                 2 |         608 ms |                           1,1× |
+|                   500 |                 2 |         601 ms |                           1,4× |
+|                  1000 |                 2 |         606 ms |                           1,9× |
+|                  2500 |                 2 |         610 ms |                           3,4× |
+
+### Zajętość (freebusy)
+
+| Wariant                        | Zapytań do Google | Czas (mediana) |
+| ------------------------------ | ----------------: | -------------: |
+| Bez cache (pierwsze zapytanie) |                 1 |         243 ms |
+| Z cache (TTL 2 min)            |                 0 |         111 ms |
+
+### Generowanie wolnych terminów (30 dni, 120 zajętych bloków, 108 wolnych terminów)
+
+| Wariant                                                  | Czas (mediana) |
+| -------------------------------------------------------- | -------------: |
+| Sam algorytm `generateSlots` (CPU)                       |         7,3 ms |
+| Pełna ścieżka `availableSlots` (baza + freebusy z cache) |         157 ms |
+
+### Wnioski
+
+- **Synchronizacja przyrostowa ma stały koszt** (ok. 0,6 s i 2 zapytania do Google) niezależnie od
+  wielkości kalendarza, podczas gdy pełna synchronizacja rośnie liniowo z liczbą wydarzeń
+  (strony po 250 pozycji). Przy 2500 wydarzeniach jest 3,4× szybsza, a różnica rośnie wraz
+  z kalendarzem.
+- **Koszt jednostkowy pełnej synchronizacji maleje** z 6,5 ms do 0,8 ms na wydarzenie, bo stałe
+  narzuty (lista kalendarzy, połączenie z bazą) rozkładają się na więcej wydarzeń, a zapis odbywa
+  się paczkami.
+- **Cache freebusy** eliminuje zapytanie do Google i skraca odczyt zajętości o ok. 54%. Pozostały
+  czas to odczyt z bazy.
+- **Algorytm generowania terminów nie jest wąskim gardłem:** 7 ms na 30 dni. Ponad 95% czasu
+  pełnej ścieżki to opóźnienie sieci do bazy danych.
+- W tym pomiarze dominuje opóźnienie sieci między lokalnym komputerem a Neon. Na Vercel funkcje
+  działają w tym samym regionie co baza, więc czasy operacji bazodanowych w produkcji będą
+  niższe. Dla porównania ten sam pomiar na lokalnej bazie w pamięci dał 1045 ms dla pełnej
+  synchronizacji 2500 wydarzeń, 185 ms dla przyrostowej i 15 ms dla pełnej ścieżki generowania
+  terminów.
 
 ## 16. Bezpieczeństwo
 
