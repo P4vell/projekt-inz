@@ -14,7 +14,7 @@
 | `server/google/`   | Klient Google Calendar na `fetch`: odświeżanie tokenów, ponawianie 429/5xx, freebusy z cache, zapis wydarzeń, synchronizacja.                                                                    |
 | `server/auth/`     | Auth.js (Google + e-mail/hasło), scrypt, pomocnicze funkcje sesji.                                                                                                                               |
 | `server/db/`       | Schemat Drizzle, migracje, klient (`pg` Pool, Neon), seed.                                                                                                                                       |
-| `server/email/`    | `EmailSender` (konsola) i szablony wiadomości.                                                                                                                                        |
+| `server/email/`    | Szablony wiadomości; `EmailSender` wypisuje je w logach serwera (z zamaskowanym adresem), bez wysyłki.                                                                                           |
 | `proxy.ts`         | Ochrona tras `/app` i `/onboarding`, przekierowania dla zalogowanych.                                                                                                                            |
 
 Wszystkie moduły w `server/` importują `server-only`, więc nie mogą trafić do paczki klienta.
@@ -177,8 +177,8 @@ lub anulowanie rezerwacji zapisuje wydarzenie w kalendarzu docelowym:
 
 - przy logowaniu przez Google i po zmianie ustawień kalendarzy;
 - po kliknięciu „Synchronizuj teraz”;
-- co 10 minut przez Vercel Cron (`/api/cron/sync`), maksymalnie 20 połączeń na uruchomienie,
-  zaczynając od najdawniej synchronizowanych.
+- raz dziennie o 6:00 UTC przez Vercel Cron (`/api/cron/sync`, limit planu Hobby), maksymalnie
+  20 połączeń na uruchomienie, zaczynając od najdawniej synchronizowanych.
 
 **Freebusy w chwili rezerwacji.** Niezależnie od synchronizacji, przy generowaniu terminów
 i w transakcji rezerwacji Slotly pyta `freeBusy` o świeże dane. Odpowiedź jest buforowana przez

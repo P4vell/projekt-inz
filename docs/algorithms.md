@@ -21,7 +21,9 @@ i 11:00–12:00) nie kolidują.
 ## Wykrywanie konfliktów: `findConflicts`
 
 Plik: `lib/scheduling/conflicts.ts`. Wejście to kandydat (przedział z buforami przed i po) oraz
-lista zajętych bloków ze źródłem `booking`, `google` lub `focus`. Dla każdego bloku:
+lista zajętych bloków ze źródłem `booking`, `google` lub `focus`. Przy zmianie terminu istniejącego
+spotkania jego własny blok jest pomijany już przy pobieraniu zajętości z bazy (`excludeBookingId`
+w `server/services/booking/busy.ts`), więc nie koliduje sam ze sobą. Dla każdego bloku:
 
 1. **overlap**: sam kandydat nachodzi na blok.
 2. **buffer**: brak nakładania, ale kandydat poszerzony o swoje bufory nachodzi na blok, albo

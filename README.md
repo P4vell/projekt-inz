@@ -9,12 +9,12 @@ harmonogramu**
 | Wydział                 | Wydział Informatyki i Nowych Technologii                                               |
 | Kierunek                | Informatyka                                                                            |
 | Rodzaj pracy            | Projekt wdrożeniowy                                                                    |
-| Autor                   | -                                                                                      |
-| Nr albumu               | -                                                                                      |
+| Autor                   | Paweł Kownacki                                                                         |
+| Nr albumu               | 80863                                                                                  |
 | Rok akademicki          | 2026/2027                                                                              |
 | Repozytorium            | <https://github.com/P4vell/projekt-inz>                                                |
 | Figma                   | [Inteligentna aplikacja do rezerwacji][figma]                                          |
-| Wersja produkcyjna      | -                                                                                      |
+| Wersja produkcyjna      | <https://projekt-inz.vercel.app>                                                       |
 | Dokumentacja techniczna | [docs/architecture.md](docs/architecture.md), [docs/algorithms.md](docs/algorithms.md) |
 
 [figma]: https://www.figma.com/design/j9qpPA1Ymd4mhdb6r4aF75/Inteligentna-aplikacja-do-rezerwacji?node-id=0-1
@@ -78,21 +78,21 @@ online.
 
 ### Wymagania funkcjonalne
 
-| ID    | Wymaganie                                                                                                                                           | Realizacja w kodzie                                                   |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| WF-01 | Rejestracja i logowanie (e-mail i hasło oraz Google), reset hasła, wylogowanie innych sesji, usunięcie konta                                        | `server/auth`, `server/actions/auth.ts`, `server/actions/settings.ts` |
-| WF-02 | Onboarding: profil i adres publiczny, połączenie kalendarza, godziny pracy, preferencje                                                             | `app/onboarding`, `server/actions/onboarding.ts`                      |
-| WF-03 | Typy wydarzeń: czas trwania, lokalizacja (w tym Google Meet), bufory, wyprzedzenie, okno rezerwacji, limit dzienny, pytania, wymagane potwierdzenie | `app/app/event-types`, `server/services/event-types.ts`               |
-| WF-04 | Harmonogramy dostępności: reguły tygodniowe i wyjątki dla konkretnych dat                                                                           | `app/app/availability`, `server/services/availability.ts`             |
-| WF-05 | Publiczna strona rezerwacji: kalendarz miesięczny, strefa czasowa uczestnika, sekcja „Polecane”                                                     | `app/[slug]`, `server/services/booking`                               |
-| WF-06 | Zmiana terminu i anulowanie przez uczestnika z jednorazowych linków, plik `.ics`                                                                    | `app/booking/[token]`, `server/services/booking/public.ts`            |
-| WF-07 | Panel organizatora: lista spotkań z wyszukiwaniem i paginacją, szczegóły, ręczne tworzenie i edycja, anulowanie, zatwierdzanie i odrzucanie         | `app/app/bookings`, `server/services/bookings.ts`                     |
-| WF-08 | Wykrywanie konfliktów na żywo przy ręcznym spotkaniu i propozycje wolnych terminów                                                                  | `server/actions/bookings.ts`, `lib/scheduling/conflicts.ts`           |
-| WF-09 | Ochrona przed podwójną rezerwacją, także przy jednoczesnych żądaniach                                                                               | transakcja + constraint wykluczenia (`server/db/migrations/0001_*`)   |
-| WF-10 | Widok kalendarza: dzień, tydzień, miesiąc                                                                                                           | `app/app/calendar`, `lib/calendar-layout.ts`                          |
-| WF-11 | Integracja z Google Calendar: wybór kalendarzy do sprawdzania konfliktów i do zapisu, synchronizacja ręczna i cykliczna                             | `server/google`, `app/app/integrations`                               |
-| WF-12 | Inteligentne planowanie: ocena terminów, wynik tygodnia, mapa obciążenia, rekomendacje z „Zastosuj” / „Odrzuć”, preferencje                         | `app/app/smart-scheduling`, `lib/scheduling`, `server/services/smart` |
-| WF-13 | Powiadomienia e-mail: potwierdzenie, zatwierdzenie, odrzucenie, zmiana terminu, anulowanie, reset hasła                                             | `server/email`, `server/services/booking/notify.ts`                   |
+| ID    | Wymaganie                                                                                                                                                              | Realizacja w kodzie                                                   |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| WF-01 | Rejestracja i logowanie (e-mail i hasło oraz Google), reset hasła, wylogowanie innych sesji, usunięcie konta                                                           | `server/auth`, `server/actions/auth.ts`, `server/actions/settings.ts` |
+| WF-02 | Onboarding: profil i adres publiczny, połączenie kalendarza, godziny pracy, preferencje                                                                                | `app/onboarding`, `server/actions/onboarding.ts`                      |
+| WF-03 | Typy wydarzeń: czas trwania, lokalizacja (w tym Google Meet), bufory, wyprzedzenie, okno rezerwacji, limit dzienny, pytania, wymagane potwierdzenie                    | `app/app/event-types`, `server/services/event-types.ts`               |
+| WF-04 | Harmonogramy dostępności: reguły tygodniowe i wyjątki dla konkretnych dat                                                                                              | `app/app/availability`, `server/services/availability.ts`             |
+| WF-05 | Publiczna strona rezerwacji: kalendarz miesięczny, strefa czasowa uczestnika, sekcja „Polecane”                                                                        | `app/[slug]`, `server/services/booking`                               |
+| WF-06 | Zmiana terminu i anulowanie przez uczestnika z jednorazowych linków, plik `.ics`                                                                                       | `app/booking/[token]`, `server/services/booking/public.ts`            |
+| WF-07 | Panel organizatora: lista spotkań z wyszukiwaniem i paginacją, szczegóły, ręczne tworzenie i edycja, anulowanie, zatwierdzanie i odrzucanie                            | `app/app/bookings`, `server/services/bookings.ts`                     |
+| WF-08 | Wykrywanie konfliktów na żywo przy ręcznym spotkaniu i propozycje wolnych terminów                                                                                     | `server/actions/bookings.ts`, `lib/scheduling/conflicts.ts`           |
+| WF-09 | Ochrona przed podwójną rezerwacją, także przy jednoczesnych żądaniach                                                                                                  | transakcja + constraint wykluczenia (`server/db/migrations/0001_*`)   |
+| WF-10 | Widok kalendarza: dzień, tydzień, miesiąc                                                                                                                              | `app/app/calendar`, `lib/calendar-layout.ts`                          |
+| WF-11 | Integracja z Google Calendar: wybór kalendarzy do sprawdzania konfliktów i do zapisu, synchronizacja ręczna i cykliczna                                                | `server/google`, `app/app/integrations`                               |
+| WF-12 | Inteligentne planowanie: ocena terminów, wynik tygodnia, mapa obciążenia, rekomendacje z „Zastosuj” / „Odrzuć”, preferencje                                            | `app/app/smart-scheduling`, `lib/scheduling`, `server/services/smart` |
+| WF-13 | Powiadomienia e-mail (potwierdzenie, zatwierdzenie, odrzucenie, zmiana terminu, anulowanie, reset hasła); w obecnej wersji zapisywane w logach serwera zamiast wysyłki | `server/email`, `server/services/booking/notify.ts`                   |
 
 ### Wymagania niefunkcjonalne
 
@@ -111,23 +111,23 @@ online.
 
 Zestawienie rezultatów z karty projektu z ich realizacją.
 
-| Rezultat z karty projektu                                      | Stan          | Gdzie                                                  |
-| -------------------------------------------------------------- | ------------- | ------------------------------------------------------ |
-| Interfejs do tworzenia i zarządzania dostępnością              | zrealizowany  | WF-03, WF-04                                           |
-| Rezerwacja spotkań przez innych użytkowników                   | zrealizowany  | WF-05, WF-06                                           |
-| Synchronizacja wydarzeń z Google Calendar                      | zrealizowany  | WF-11, sekcja 7                                        |
-| Automatyczne uwzględnianie istniejących wydarzeń               | zrealizowany  | freebusy i `external_events`, sekcja 7                 |
-| Tworzenie, edycja i anulowanie spotkań                         | zrealizowany  | WF-06, WF-07                                           |
-| Zapobieganie konfliktom terminów                               | zrealizowany  | WF-08, WF-09, sekcja 6                                 |
-| Sugerowanie dostępnych terminów                                | zrealizowany  | `rankSlots`, sekcja „Polecane”, sekcja 6               |
-| Optymalizacja harmonogramu użytkownika                         | zrealizowany  | WF-12, sekcja 6                                        |
-| Logowanie i autoryzacja                                        | zrealizowany  | WF-01                                                  |
-| Dokumentacja techniczna (architektura, technologie, algorytmy) | zrealizowany  | ten plik, `docs/architecture.md`, `docs/algorithms.md` |
-| Testy funkcjonalne i integracyjne                              | zrealizowany  | sekcja 14                                              |
-| Wdrożenie w środowisku chmurowym                               | _[uzupełnij]_ | sekcja 12                                              |
+| Rezultat z karty projektu                                      | Stan         | Gdzie                                                  |
+| -------------------------------------------------------------- | ------------ | ------------------------------------------------------ |
+| Interfejs do tworzenia i zarządzania dostępnością              | zrealizowany | WF-03, WF-04                                           |
+| Rezerwacja spotkań przez innych użytkowników                   | zrealizowany | WF-05, WF-06                                           |
+| Synchronizacja wydarzeń z Google Calendar                      | zrealizowany | WF-11, sekcja 7                                        |
+| Automatyczne uwzględnianie istniejących wydarzeń               | zrealizowany | freebusy i `external_events`, sekcja 7                 |
+| Tworzenie, edycja i anulowanie spotkań                         | zrealizowany | WF-06, WF-07                                           |
+| Zapobieganie konfliktom terminów                               | zrealizowany | WF-08, WF-09, sekcja 6                                 |
+| Sugerowanie dostępnych terminów                                | zrealizowany | `rankSlots`, sekcja „Polecane”, sekcja 6               |
+| Optymalizacja harmonogramu użytkownika                         | zrealizowany | WF-12, sekcja 6                                        |
+| Logowanie i autoryzacja                                        | zrealizowany | WF-01                                                  |
+| Dokumentacja techniczna (architektura, technologie, algorytmy) | zrealizowany | ten plik, `docs/architecture.md`, `docs/algorithms.md` |
+| Testy funkcjonalne i integracyjne                              | zrealizowany | sekcja 14                                              |
+| Wdrożenie w środowisku chmurowym                               | zrealizowany | <https://projekt-inz.vercel.app>, sekcja 12            |
 
-Poza zakresem karty projektu zrealizowano również: powiadomienia e-mail, spotkania Google Meet
-tworzone automatycznie, pliki `.ics` oraz widok kalendarza dzień / tydzień / miesiąc.
+Poza zakresem karty projektu zrealizowano również: szablony powiadomień e-mail, spotkania Google
+Meet tworzone automatycznie, pliki `.ics` oraz widok kalendarza dzień / tydzień / miesiąc.
 
 ## 4. Architektura systemu
 
@@ -166,7 +166,7 @@ Aplikacja jest monolitem Next.js podzielonym na warstwy:
 - **Domena** (`lib/scheduling/`): czysta logika bez I/O (przedziały, konflikty, terminy, ocena,
   rekomendacje). Dzięki temu jest w pełni testowalna jednostkowo.
 - **Infrastruktura** (`server/db`, `server/google`, `server/email`): baza, klient Google Calendar
-  na `fetch`, wysyłka e-maili.
+  na `fetch`, szablony e-maili (w obecnej wersji wypisywane w logach serwera).
 
 Szczegółowy opis modułów i przepływu rezerwacji (diagram sekwencji): [docs/architecture.md](docs/architecture.md).
 
@@ -230,7 +230,8 @@ Pełny opis z wzorami: [docs/algorithms.md](docs/algorithms.md).
 - **Świeże dane przy rezerwacji.** Generowanie terminów i transakcja rezerwacji pytają `freeBusy`;
   odpowiedź jest buforowana przez 2 minuty i unieważniana po zapisie.
 - **Kiedy działa synchronizacja:** przy logowaniu przez Google, po zmianie ustawień, po kliknięciu
-  „Synchronizuj teraz” i cyklicznie przez Vercel Cron (do 20 połączeń na uruchomienie).
+  „Synchronizuj teraz” i raz dziennie o 6:00 UTC przez Vercel Cron (do 20 połączeń na
+  uruchomienie). Przy każdej rezerwacji zajętość jest dodatkowo pobierana na bieżąco (freebusy).
 - **Tokeny i błędy.** Access token jest odświeżany przed wygaśnięciem i po `401`; błędy 429 i 5xx są
   ponawiane z wykładniczym opóźnieniem; cofnięty refresh token oznacza połączenie jako
   `disconnected` i pokazuje baner „Połącz ponownie”.
@@ -267,7 +268,7 @@ server/services/     logika aplikacji
 server/google/       klient Google Calendar (fetch, odświeżanie tokenów, synchronizacja)
 server/auth/         Auth.js, hasła
 server/db/           schemat Drizzle, migracje, klient, dane demo
-server/email/        wysyłka i szablony e-maili
+server/email/        szablony e-maili (wypisywane w logach serwera)
 tests/integration/   testy integracyjne na PostgreSQL
 scripts/             pomiar wydajności
 docs/                dokumentacja techniczna
@@ -300,15 +301,15 @@ Wymagania: Node.js 24 (`.nvmrc`), npm, konto w [Neon](https://neon.com/docs).
 
    Uzupełnij wartości:
 
-   | Zmienna                                | Opis                                                                                     |
-   | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                         | Baza aplikacji (gałąź główna w Neon).                                                    |
-   | `TEST_DATABASE_URL`                    | Opcjonalne. Gałąź `test` w Neon dla `test:integration` i `perf:sync` (czyszczona!).      |
-   | `APP_URL`                              | Publiczny adres aplikacji, np. `http://localhost:3000`.                                  |
-   | `AUTH_SECRET`                          | Min. 32 znaki: `openssl rand -base64 32`.                                                |
-   | `TOKEN_ENCRYPTION_KEY`                 | 32 bajty w base64 (szyfrowanie tokenów OAuth): `openssl rand -base64 32`.                |
-   | `CRON_SECRET`                          | Min. 16 znaków; nagłówek `Authorization: Bearer …` dla `/api/cron/sync`.                 |
-   | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Opcjonalne. Bez nich działa logowanie e-mailem, ale bez kalendarza.                      |
+   | Zmienna                                | Opis                                                                                |
+   | -------------------------------------- | ----------------------------------------------------------------------------------- |
+   | `DATABASE_URL`                         | Baza aplikacji (gałąź główna w Neon).                                               |
+   | `TEST_DATABASE_URL`                    | Opcjonalne. Gałąź `test` w Neon dla `test:integration` i `perf:sync` (czyszczona!). |
+   | `APP_URL`                              | Publiczny adres aplikacji, np. `http://localhost:3000`.                             |
+   | `AUTH_SECRET`                          | Min. 32 znaki: `openssl rand -base64 32`.                                           |
+   | `TOKEN_ENCRYPTION_KEY`                 | 32 bajty w base64 (szyfrowanie tokenów OAuth): `openssl rand -base64 32`.           |
+   | `CRON_SECRET`                          | Min. 16 znaków; nagłówek `Authorization: Bearer …` dla `/api/cron/sync`.            |
+   | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Opcjonalne. Bez nich działa logowanie e-mailem, ale bez kalendarza.                 |
 
    Zmienne są walidowane przy starcie (`lib/env.ts`); błędna konfiguracja zatrzymuje aplikację.
 
@@ -362,11 +363,14 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
    ```
 
 3. Dodaj produkcyjny redirect URI w Google Cloud.
-4. **Cron.** `vercel.json` definiuje zadanie `/api/cron/sync` co 10 minut. Vercel wysyła nagłówek
+4. **Cron.** `vercel.json` definiuje zadanie `/api/cron/sync` uruchamiane raz dziennie o 6:00 UTC
+   (`0 6 * * *`), co mieści się w limitach planu Vercel Hobby. Vercel wysyła nagłówek
    `Authorization: Bearer $CRON_SECRET`. Zadanie synchronizuje kalendarze, ponawia nieudane zapisy
-   spotkań do Google i czyści wygasłe dane. Harmonogram co 10 minut wymaga planu Vercel Pro; na
-   planie Hobby cron może działać raz dziennie (zmień `schedule`), a synchronizacja nadal odbywa się
-   przy logowaniu, przy „Synchronizuj teraz” i przy każdej rezerwacji (świeże freebusy).
+   spotkań do Google i czyści wygasłe dane. Między uruchomieniami synchronizacja odbywa się przy
+   logowaniu, po kliknięciu „Synchronizuj teraz” i przy każdej rezerwacji (świeże freebusy). Na
+   planie Vercel Pro można ustawić częstszy harmonogram, np. `*/10 * * * *`.
+5. **E-mail.** Wysyłka e-maili nie jest skonfigurowana: treść powiadomień (z linkami) trafia do
+   logów serwera (z zamaskowanym adresem odbiorcy).
 
 ## 13. Skrypty
 
@@ -390,7 +394,7 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
 
 | Rodzaj       | Liczba testów | Polecenie                  | Wymaga bazy               |
 | ------------ | ------------- | -------------------------- | ------------------------- |
-| Jednostkowe  | 74            | `npm test`                 | nie                       |
+| Jednostkowe  | 73            | `npm test`                 | nie                       |
 | Integracyjne | 47            | `npm run test:integration` | tak (`TEST_DATABASE_URL`) |
 
 - **Jednostkowe** (`lib/**/*.test.ts`, `server/**/*.test.ts`): przedziały, konflikty,
@@ -413,17 +417,17 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
 
 - **Funkcjonalne** — scenariusze akceptacyjne wykonywane ręcznie w przeglądarce na danych demo:
 
-  | Nr  | Scenariusz                                                   | Oczekiwany wynik                                              |
-  | --- | ------------------------------------------------------------ | ------------------------------------------------------------- |
-  | F1  | Rejestracja e-mailem i przejście onboardingu                 | Konto z profilem, godzinami pracy i adresem publicznym        |
-  | F2  | Połączenie Google Calendar i „Synchronizuj teraz”            | Wydarzenia z Google widoczne w kalendarzu Slotly              |
-  | F3  | Utworzenie typu wydarzenia z buforem i pytaniem              | Typ widoczny na stronie publicznej                            |
-  | F4  | Rezerwacja przez uczestnika w innej strefie czasowej         | Poprawne godziny, e-mail z `.ics`, wydarzenie w Google z Meet |
-  | F5  | Próba rezerwacji terminu zajętego w Google                   | Termin niedostępny                                            |
-  | F6  | Zmiana terminu i anulowanie z linku uczestnika               | Rezerwacja i wydarzenie w Google zaktualizowane / usunięte    |
-  | F7  | Ręczne spotkanie nachodzące na inne                          | Ostrzeżenie o konflikcie i propozycje terminów                |
-  | F8  | Zastosowanie rekomendacji w module inteligentnego planowania | Zmiana zastosowana, wynik tygodnia wzrasta                    |
-  | F9  | Korzystanie z panelu na telefonie (390 px)                   | Nawigacja mobilna, czytelne widoki                            |
+  | Nr  | Scenariusz                                                   | Oczekiwany wynik                                                      |
+  | --- | ------------------------------------------------------------ | --------------------------------------------------------------------- |
+  | F1  | Rejestracja e-mailem i przejście onboardingu                 | Konto z profilem, godzinami pracy i adresem publicznym                |
+  | F2  | Połączenie Google Calendar i „Synchronizuj teraz”            | Wydarzenia z Google widoczne w kalendarzu Slotly                      |
+  | F3  | Utworzenie typu wydarzenia z buforem i pytaniem              | Typ widoczny na stronie publicznej                                    |
+  | F4  | Rezerwacja przez uczestnika w innej strefie czasowej         | Poprawne godziny, plik `.ics` do pobrania, wydarzenie w Google z Meet |
+  | F5  | Próba rezerwacji terminu zajętego w Google                   | Termin niedostępny                                                    |
+  | F6  | Zmiana terminu i anulowanie z linku uczestnika               | Rezerwacja i wydarzenie w Google zaktualizowane / usunięte            |
+  | F7  | Ręczne spotkanie nachodzące na inne                          | Ostrzeżenie o konflikcie i propozycje terminów                        |
+  | F8  | Zastosowanie rekomendacji w module inteligentnego planowania | Zmiana zastosowana, wynik tygodnia wzrasta                            |
+  | F9  | Korzystanie z panelu na telefonie (390 px)                   | Nawigacja mobilna, czytelne widoki                                    |
 
 Interfejs nie ma automatycznych testów w przeglądarce.
 
@@ -520,13 +524,15 @@ dziennie, wydarzenia od 30 dni wstecz.
 - Zmiana lub usunięcie wydarzenia Slotly bezpośrednio w Google nie zmienia rezerwacji; takie
   wydarzenie jest traktowane wyłącznie jako zajętość.
 - Interfejs nie ma automatycznych testów w przeglądarce.
-- Na planie Vercel Hobby cron może działać najwyżej raz dziennie.
-- Brak przypomnień e-mail przed spotkaniem.
+- Cykliczna synchronizacja kalendarzy działa raz dziennie (limit planu Vercel Hobby).
+- E-maile nie są wysyłane do odbiorców: treść powiadomień trafia do logów serwera.
+- Brak przypomnień przed spotkaniem.
 
 ## 19. Kierunki rozwoju
 
 - obsługa innych dostawców kalendarzy (Microsoft Outlook, Apple iCloud / CalDAV);
 - integracja z innymi platformami wideokonferencji (Zoom, Microsoft Teams);
+- wysyłka e-maili przez zewnętrznego dostawcę (np. Resend, Amazon SES);
 - przypomnienia e-mail i SMS przed spotkaniem;
 - spotkania zespołowe (dostępność wielu organizatorów, przydział rotacyjny);
 - uczenie preferencji na podstawie historii rezerwacji;
