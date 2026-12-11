@@ -14,7 +14,7 @@
 | `server/google/`   | Klient Google Calendar na `fetch`: odświeżanie tokenów, ponawianie 429/5xx, freebusy z cache, zapis wydarzeń, synchronizacja.                                                                    |
 | `server/auth/`     | Auth.js (Google + e-mail/hasło), scrypt, pomocnicze funkcje sesji.                                                                                                                               |
 | `server/db/`       | Schemat Drizzle, migracje, klient (`pg` Pool, Neon), seed.                                                                                                                                       |
-| `server/email/`    | `EmailSender` (Resend lub konsola) i szablony wiadomości.                                                                                                                                        |
+| `server/email/`    | `EmailSender` (konsola) i szablony wiadomości.                                                                                                                                        |
 | `proxy.ts`         | Ochrona tras `/app` i `/onboarding`, przekierowania dla zalogowanych.                                                                                                                            |
 
 Wszystkie moduły w `server/` importują `server-only`, więc nie mogą trafić do paczki klienta.

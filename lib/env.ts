@@ -22,8 +22,6 @@ const envSchema = z
         "TOKEN_ENCRYPTION_KEY musi być 32-bajtowym kluczem w base64",
       ),
     CRON_SECRET: z.string().min(16, "CRON_SECRET musi mieć co najmniej 16 znaków"),
-    RESEND_API_KEY: optionalString,
-    EMAIL_FROM: optionalString,
   })
   .refine(
     (value) => Boolean(value.AUTH_GOOGLE_ID) === Boolean(value.AUTH_GOOGLE_SECRET),

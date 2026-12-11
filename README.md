@@ -148,7 +148,7 @@ flowchart LR
   Services --> Domain["lib/scheduling (czysta logika)"]
   Services --> Db["server/db (Drizzle)"]
   Services --> Google["server/google (fetch)"]
-  Services --> Email["server/email (Resend / konsola)"]
+  Services --> Email["server/email (konsola)"]
   Db --> Postgres[(PostgreSQL)]
   Google --> GoogleApi[Google Calendar API]
   Cron[Vercel Cron] --> Routes
@@ -246,7 +246,6 @@ Pełny opis z wzorami: [docs/algorithms.md](docs/algorithms.md).
 | Walidacja        | Zod                                             | Jeden schemat dla formularza, akcji i zmiennych środowiskowych.                                                              |
 | Daty             | date-fns + @date-fns/tz                         | Poprawne obliczenia w strefach czasowych i przy zmianie czasu (DST).                                                         |
 | Style            | Tailwind CSS v4 (`@theme`)                      | Tokeny z projektu Figma w jednym miejscu, bez biblioteki komponentów.                                                        |
-| E-mail           | Resend (HTTP API)                               | Prosta wysyłka przez `fetch`; bez klucza wiadomości trafiają do konsoli serwera.                                             |
 | Testy            | Vitest (unit + integracyjne na PostgreSQL)      | Jedno narzędzie: szybkie testy logiki i testy usług na prawdziwej bazie (osobna gałąź Neon).                                 |
 | Kontrola wersji  | Git + GitHub                                    | Historia zmian w konwencji Conventional Commits.                                                                             |
 | Hosting          | Vercel + Vercel Cron                            | Zero konfiguracji dla Next.js, cykliczna synchronizacja kalendarzy.                                                          |
@@ -310,7 +309,6 @@ Wymagania: Node.js 24 (`.nvmrc`), npm, konto w [Neon](https://neon.com/docs).
    | `TOKEN_ENCRYPTION_KEY`                 | 32 bajty w base64 (szyfrowanie tokenów OAuth): `openssl rand -base64 32`.                |
    | `CRON_SECRET`                          | Min. 16 znaków; nagłówek `Authorization: Bearer …` dla `/api/cron/sync`.                 |
    | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Opcjonalne. Bez nich działa logowanie e-mailem, ale bez kalendarza.                      |
-   | `RESEND_API_KEY`, `EMAIL_FROM`         | Opcjonalne. Bez klucza e-maile są wypisywane w konsoli serwera (z zamaskowanym adresem). |
 
    Zmienne są walidowane przy starcie (`lib/env.ts`); błędna konfiguracja zatrzymuje aplikację.
 
@@ -369,8 +367,6 @@ kontem e-mail o tym samym adresie; połączenie odbywa się po zalogowaniu, na s
    spotkań do Google i czyści wygasłe dane. Harmonogram co 10 minut wymaga planu Vercel Pro; na
    planie Hobby cron może działać raz dziennie (zmień `schedule`), a synchronizacja nadal odbywa się
    przy logowaniu, przy „Synchronizuj teraz” i przy każdej rezerwacji (świeże freebusy).
-5. **E-mail.** Aby wiadomości faktycznie docierały, ustaw `RESEND_API_KEY` i `EMAIL_FROM`
-   z domeną zweryfikowaną w Resend.
 
 ## 13. Skrypty
 
@@ -566,4 +562,3 @@ dziennie, wydarzenia od 30 dni wstecz.
 19. date-fns Documentation. <https://date-fns.org>
 20. Tailwind CSS Documentation. <https://tailwindcss.com/docs>
 21. Vitest Documentation. <https://vitest.dev>
-22. Resend API Reference. <https://resend.com/docs>
